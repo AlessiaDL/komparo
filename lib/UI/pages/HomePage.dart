@@ -9,7 +9,33 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Komparo'),
+        title:LayoutBuilder(
+  builder: (context, constraints) {
+    return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+        Flexible(
+        child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: constraints.maxWidth * 0.4,
+          maxHeight: kToolbarHeight * 0.65,
+        ),
+          child: Image.asset('assets/images/logo.png',
+              fit: BoxFit.contain),
+        ),
+        ),
+            const SizedBox(width:8),
+          const Flexible(
+            child: Text(
+              'Komparo',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          ],
+        );
+
+  },
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(4),
