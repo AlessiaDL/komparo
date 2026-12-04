@@ -66,16 +66,31 @@ class _FadePageCarouselState extends State<FadeCarousel> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Image.network(
-                        'https://picsum.photos/500/?image=$index',
-                        fit: BoxFit.cover,
+                child: Container(
+
+                  child: Stack(
+                    children: [Positioned.fill(
+                        child: Image.network(
+                          'https://picsum.photos/500/?image=$index',
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(75),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // text nome del prodotto, row prezzo attuale e prezzo barrato, button confronta x negozi
+                            ],
+                          ),
+                        ),
+                      ),]
+                  ),
                 ),
               ),
             ),

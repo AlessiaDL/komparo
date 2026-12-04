@@ -33,18 +33,25 @@ class NotificationManager{
   if (kDebugMode) {
   print('Permission granted: ${settings.authorizationStatus}');
   }
+  await messaging.register();
   }
 
 
+
   void setRegisteredFid(String fid) {
-    print('FCM registered FID: $fid');
+    if (kDebugMode) {
+      print('FCM registered FID: $fid');
+    }
       _fid = fid;
   }
 
   void setUnregisteredFid(String fid) {
-    print('FCM unregistered FID: $fid');
-      if (_fid == fid)
+    if (kDebugMode) {
+      print('FCM unregistered FID: $fid');
+    }
+      if (_fid == fid) {
         _fid = null;
+      }
 
   }
 
