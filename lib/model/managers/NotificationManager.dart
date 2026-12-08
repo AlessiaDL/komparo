@@ -1,6 +1,5 @@
-
 import 'dart:async';
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -10,6 +9,17 @@ class NotificationManager{
   String? _fid;
   StreamSubscription<String>? _registeredSubscription;
   StreamSubscription<String>? _unregisteredSubscription;
+  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin();
+  StreamSubscription<RemoteMessage>? _foregroundSubscription;
+  StreamSubscription<RemoteMessage>? _openedAppSubscription;
+  static const _channel = const AndroidNotificationChannel(
+  'high_importance_channel', // id
+  'High Importance Notifications', // title
+  description:
+  'This channel is used for important notifications.', // description
+  importance: Importance.high,
+  );
 
 
   Future<void> init() async{
@@ -20,6 +30,61 @@ class NotificationManager{
     _unregisteredSubscription = messaging.onUnregistered
         .listen(setUnregisteredFid);
 
+
+
+    const AndroidInitializationSettings initializationSettingsAndroid =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    final DarwinInitializationSettings initializationSettingsDarwin =
+    DarwinInitializationSettings();
+
+    final InitializationSettings initializationSettings = InitializationSettings(
+        android: initializationSettingsAndroid,
+        iOS: initializationSettingsDarwin,);
+
+    await flutterLocalNotificationsPlugin.initialize(settings: initializationSettings,
+        onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
+    );
+
+    await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+    >()
+        ?.createNotificationChannel(_channel);
+
+    void showFlutterNotification(RemoteMessage message) {
+      print('foreground message received: ${message.messageId}');
+      RemoteNotification? notification = message.notification;
+      AndroidNotification? android = message.notification?.android;
+      if (notification != null && android != null && !kIsWeb) {
+        flutterLocalNotificationsPlugin.show(
+          id: notification.hashCode,
+          title: notification.title,
+          body: notification.body,
+          notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+              _channel.id,
+              _channel.name,
+              channelDescription: _channel.description,
+
+              icon: '@mipmap/ic_launcher',
+            ),
+          ),
+        );
+      }
+    }
+
+    _foregroundSubscription =
+        FirebaseMessaging.onMessage.listen(showFlutterNotification);
+
+    _openedAppSubscription =
+        FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+          _handleNotificationTap(message.data['product_id']);
+        });
+    final RemoteMessage? initialMessage = await messaging.getInitialMessage();
+    if (initialMessage != null) {
+      _handleNotificationTap(initialMessage.data['product_id']);
+    }
   final settings = await messaging.requestPermission(
   alert: true,
   announcement: false,
@@ -36,6 +101,12 @@ class NotificationManager{
   await messaging.register();
   }
 
+  void _handleNotificationTap(String? productId) {
+    if (kDebugMode) {
+      print('Notifica toccata. Product ID: $productId');
+    }
+    if (productId == null) return;
+  }
 
 
   void setRegisteredFid(String fid) {
@@ -58,9 +129,15 @@ class NotificationManager{
   void dispose() {
     _registeredSubscription?.cancel();
     _unregisteredSubscription?.cancel();
+    _foregroundSubscription?.cancel();
+    _openedAppSubscription?.cancel();
   }
 
-
+  void onDidReceiveNotificationResponse(NotificationResponse response) {
+    if (kDebugMode) {
+      print('Notifica toccata. Payload: ${response.payload}');
+    }
+  }
 
 
 }
