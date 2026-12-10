@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/KSearchBar.dart';
-import 'package:komparo/UI/widgets/FadeCarousel.dart';
+import 'package:komparo/UI/widgets/k_search_bar.dart';
+import 'package:komparo/UI/widgets/fade_carousel.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
