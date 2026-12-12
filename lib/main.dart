@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/App.dart';
+import 'package:komparo/ui/app.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:komparo/model/managers/NotificationManager.dart';
+import 'package:komparo/model/managers/notification_manager.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

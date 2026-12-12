@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/k_search_bar.dart';
-import 'package:komparo/UI/widgets/fade_carousel.dart';
+import 'package:komparo/ui/widgets/k_search_bar.dart';
+import 'package:komparo/ui/widgets/fade_carousel.dart';
+import 'package:komparo/model/managers/database_manager.dart';
+import 'package:komparo/model/objects/product.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -39,12 +41,17 @@ class HomePage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(4),
-        children: const [
-          KSearchBar(),
-          FadeCarousel(
-            height: 400,
-            viewportFraction: 0.85,
-            itemCount: 20,
+        children: [
+          const KSearchBar(),
+          StreamBuilder<List<Product>>(
+            stream: DatabaseManager().watchProducts(),
+            builder: (context, snapshot) {
+              return FadeCarousel(
+                height: 400,
+                viewportFraction: 0.85,
+                products: snapshot.data ?? [],
+              );
+            },
           ),
         ],
       ),
