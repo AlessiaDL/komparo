@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/pages/HomePage.dart';
-import 'package:komparo/UI/theme/KomparoTheme.dart';
+import 'package:komparo/ui/pages/home_page.dart';
+import 'package:komparo/ui/theme/komparo_theme.dart';
 
 class App extends StatelessWidget {
   const App({super.key});

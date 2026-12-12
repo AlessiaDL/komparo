@@ -21,6 +21,11 @@ class NotificationManager{
   importance: Importance.high,
   );
 
+  NotificationManager._internal();
+  static final NotificationManager _instance = NotificationManager._internal();
+  factory NotificationManager() => _instance;
+
+
 
   Future<void> init() async{
     _registeredSubscription = messaging.onRegistered.listen(
