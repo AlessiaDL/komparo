@@ -56,11 +56,13 @@ class Product {
         if (imageUrl != null) 'imageUrl': imageUrl,
         'offers': offers.map((o) => o.toJson()).toList(),
       };
-  double? get discount {
+  int? get discount {
     final ref = effectiveRefPrice;
-    if (bestPrice == null || ref==null || ref<=0) return null;
-                         return (ref - bestPrice!)/ref * 100;
+    if (bestPrice == null || ref == null || ref <= 0) return null;
+    return ((ref - bestPrice!) / ref * 100).round();
   }
+
+  bool get hasDiscount => (discount ?? 0) > 0;
 
   double? get effectiveRefPrice {
     if (refPrice != null) return refPrice;
