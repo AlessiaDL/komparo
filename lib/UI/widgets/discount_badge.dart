@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/ui/theme/komparo_theme.dart';
+import 'package:komparo/UI/theme/komparo_theme.dart';
 
 class DiscountBadge extends StatelessWidget {
   final int discount;

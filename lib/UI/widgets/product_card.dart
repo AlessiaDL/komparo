@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/ui/widgets/product_overlay.dart';
+import 'package:komparo/UI/widgets/product_overlay.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/ui/widgets/k_search_bar.dart';
-import 'package:komparo/ui/widgets/fade_carousel.dart';
+import 'package:komparo/UI/widgets/k_search_bar.dart';
+import 'package:komparo/UI/widgets/fade_carousel.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/product.dart';
 

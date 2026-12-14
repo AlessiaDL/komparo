@@ -11,8 +11,7 @@ plugins {
 android {
 
     namespace = "com.example.komparo"
-    compileSdk = 36
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

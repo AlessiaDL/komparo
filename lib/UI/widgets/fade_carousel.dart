@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/ui/widgets/fade_scale_item.dart';
-import 'package:komparo/ui/widgets/product_card.dart';
+import 'package:komparo/UI/widgets/fade_scale_item.dart';
+import 'package:komparo/UI/widgets/product_card.dart';
 
 class FadeCarousel extends StatefulWidget{
   final List<Product> products;
