@@ -1,22 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:komparo/UI/support/log_in_result_message.dart';
+import 'package:komparo/model/support/log_in_result.dart';
+import 'package:komparo/UI/app.dart';
+import 'package:komparo/UI/pages/register_page.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
-
-class LoginPage extends StatelessWidget {
+import 'package:komparo/UI/pages/email_login_page.dart';
+class LoginPage extends StatefulWidget {
 
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  bool _isLoading=false;
+  Future<void> _signInAsGuest() async{
+    setState(() => _isLoading=true);
+    final result = await AuthenticationManager().signInAsGuest();
+    if (!mounted) return;
+    setState(()=> _isLoading=false);
+    if (result != LogInResult.logged) {
+      _showDemo(context, logInResultMessage(context, result));
+    }
+  }
+
+  Future<void> _signInWithGoogle() async{
+    setState(() => _isLoading=true);
+    final result = await AuthenticationManager().signInWithGoogle();
+    if (!mounted) return;
+    setState(()=> _isLoading=false);
+    if (result != LogInResult.logged) {
+      _showDemo(context, logInResultMessage(context, result));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
+
+
+
     return Scaffold(
+      appBar: AppBar(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+
               const Spacer(),
               Image.asset('assets/images/logo.png', height: 96, fit: BoxFit.contain),
               const SizedBox(height: 20),
@@ -33,19 +68,19 @@ class LoginPage extends StatelessWidget {
               _SocialButton(
                 icon: Icons.g_mobiledata_rounded,
                 label: 'Continua con Google',
-                onTap: () => AuthenticationManager().signInWithGoogle(),
+                onTap:_isLoading ? null : _signInWithGoogle,
               ),
               const SizedBox(height: 12),
               _SocialButton(
                 icon: Icons.mail_outline,
                 label: 'Continua con email',
-                onTap: () =>  _showDemo(context, 'Email: da collegare'),
+                onTap: _isLoading ? null : () => Navigator.push(context,MaterialPageRoute(builder: (context) => const EmailLoginPage())),
               ),
               const SizedBox(height: 12),
               _SocialButton(
                 icon: Icons.person_4_outlined,
                 label: 'Continua come ospite',
-                onTap: () => AuthenticationManager().signInAsGuest(),
+                onTap: _isLoading ? null : _signInAsGuest,
               ),
               const SizedBox(height: 28),
               Row(
@@ -62,12 +97,16 @@ class LoginPage extends StatelessWidget {
               const SizedBox(height: 20),
               OutlinedButton(
                 onPressed:
-                        () => _showDemo(context, 'Creazione account (demo)'),
+                _isLoading ? null : () => Navigator.push(context,MaterialPageRoute(builder: (context) => const RegisterPage())),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14)),
                 child: const Text('Crea un nuovo account'),
+
               ),
+
               const Spacer(),
+              if (_isLoading) const Center(child: CircularProgressIndicator()),
+
               Text(
                 'Continuando accetti i Termini di servizio e l\'Informativa sulla privacy.',
                 textAlign: TextAlign.center,
@@ -85,7 +124,7 @@ class LoginPage extends StatelessWidget {
 class _SocialButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   const _SocialButton({required this.icon, required this.label, required this.onTap});
 
   @override

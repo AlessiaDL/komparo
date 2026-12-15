@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:komparo/model/support/log_in_result.dart';
 
 
 class AuthenticationManager {
@@ -9,38 +10,69 @@ class AuthenticationManager {
   static final AuthenticationManager _instance = AuthenticationManager._internal();
   factory AuthenticationManager() => _instance;
 
-  Future<void> signInAsGuest() => _firebaseAuth.signInAnonymously();
+  Future<LogInResult> signInAsGuest() =>
+      _run(() => _firebaseAuth.signInAnonymously());
   bool get isGuest => currentUser?.isAnonymous ?? true;
 
   Stream<User?> authStateChanges() => _firebaseAuth.authStateChanges();
 
+  Stream<User?> userChanges() => _firebaseAuth.userChanges();
 
-
-
-  Future<User?> signInWithEmailAndPassword(
-      String email, String password) async {
-    final authResult = await _firebaseAuth.signInWithEmailAndPassword(
-        email: email, password: password);
-
-    return authResult.user;
+  String get username {
+    final user = currentUser;
+    if (user == null || user.isAnonymous) return 'Ospite';
+    final displayName = user.displayName;
+    if (displayName != null && displayName.isNotEmpty) return displayName;
+    return (user.email ?? '').split('@').first;
   }
 
 
 
-  Future<User?> createUserWithEmailAndPassword(
-      String email, String password) async {
-    final authResult = await _firebaseAuth.createUserWithEmailAndPassword(
-        email: email, password: password);
 
-    return authResult.user;
-  }
+  Future<LogInResult> signInWithEmailAndPassword(
+      String email, String password) =>
+      _run(() => _firebaseAuth.signInWithEmailAndPassword(
+          email: email, password: password));
 
+  Future<LogInResult> createUserWithEmailAndPassword(
+      String username, String email, String password) =>
+      _run(() async {
+        final authResult = await _firebaseAuth.createUserWithEmailAndPassword(
+            email: email, password: password);
+        final user = authResult.user;
+        await user?.updateDisplayName(username);
+        await user?.reload();
+      });
 
-  Future<User?> signInWithGoogle() async {
-    final googleProvider = GoogleAuthProvider();
-      final result=await _firebaseAuth.signInWithPopup(googleProvider);
-      return result.user;
+  Future<LogInResult> signInWithGoogle() =>
+      _run(() => _firebaseAuth.signInWithProvider(GoogleAuthProvider()));
+
+  Future<LogInResult> _run(Future<void> Function() action) async {
+    try {
+      await action();
+      return LogInResult.logged;
+    } on FirebaseAuthException catch (e) {
+      return _resultFromCode(e.code);
+    } catch (er) {
+      return LogInResult.errorUnknown;
     }
+  }
+
+  Future<LogInResult> resetPassword(String email) =>
+      _run(() => _firebaseAuth.sendPasswordResetEmail(email: email));
+
+  LogInResult _resultFromCode(String code) => switch (code) {
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' =>
+          LogInResult.errorWrongCredentials,
+        'email-already-in-use' => LogInResult.errorEmailAlreadyInUse,
+        'weak-password' => LogInResult.errorWeakPassword,
+        'invalid-email' => LogInResult.errorInvalidEmail,
+        'network-request-failed' => LogInResult.errorNetwork,
+        'too-many-requests' => LogInResult.errorTooManyRequests,
+        _ => LogInResult.errorUnknown,
+      };
 
   Future<void> signOut() async {
     await _firebaseAuth.signOut();
