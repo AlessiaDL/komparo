@@ -39,21 +39,22 @@ class HomePage extends StatelessWidget {
   },
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(4),
-        children: [
-          const KSearchBar(),
-          StreamBuilder<List<Product>>(
-            stream: DatabaseManager().watchProducts(),
-            builder: (context, snapshot) {
-              return FadeCarousel(
+      body: StreamBuilder<List<Product>>(
+        stream: DatabaseManager().watchProducts(),
+        builder: (context, snapshot) {
+          final products = snapshot.data ?? [];
+          return ListView(
+            padding: const EdgeInsets.all(4),
+            children: [
+              KSearchBar(products: products),
+              FadeCarousel(
                 height: 400,
                 viewportFraction: 0.85,
-                products: snapshot.data ?? [],
-              );
-            },
-          ),
-        ],
+                products: products,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

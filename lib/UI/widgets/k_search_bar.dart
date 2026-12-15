@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-
+import 'package:komparo/model/objects/product.dart';
 
 class KSearchBar extends StatefulWidget {
   final String hintText;
+  final List<Product> products;
   const KSearchBar({
     super.key,
     this.hintText = 'Cerca prodotti, brand o negozi...',
+    required this.products
   });
   @override
   State<KSearchBar> createState() => _KSearchBarState();
@@ -19,6 +21,7 @@ class _KSearchBarState extends State<KSearchBar> {
   return Padding(
           padding: const .all(8.0),
           child: SearchAnchor(
+            isFullScreen: false,
             builder: (BuildContext context, SearchController controller) {
               final ColorScheme scheme = Theme.of(context).colorScheme;
               return SearchBar(
@@ -53,17 +56,21 @@ class _KSearchBarState extends State<KSearchBar> {
             },
             suggestionsBuilder:
                 (BuildContext context, SearchController controller) {
-              return List<ListTile>.generate(5, (int index) {
-                final String item = 'item $index';
-                return ListTile(
-                  title: Text(item),
+                  final query = controller.text;
+                  if(query.trim().isEmpty) return [];
+
+                  final results = widget.products.where((p) => p.matches(query)).take(6);
+
+                  if(results.isEmpty){
+                    return [const ListTile(title: Text('Nessuna offerta trovata per questo prodotto'))];
+                  }
+
+                  return results.map((p)=> ListTile(title: Text(p.title),
+                  subtitle: Text(p.brand),
+                  trailing: p.bestPrice == null ? null : Text('€ ${p.bestPrice}'),
                   onTap: () {
-                    setState(() {
-                      controller.closeView(item);
-                    });
-                  },
-                );
-              });
+                    controller.closeView(p.title);
+                  }));
             },
           ),
         );

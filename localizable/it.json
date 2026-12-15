@@ -1,0 +1,12 @@
+{
+  "home": "Home",
+  "favorites": "Preferiti",
+  "profile": "Profilo",
+  "error_wrong_credentials": "Email o password errati",
+  "error_email_already_in_use": "Questa email è già in uso",
+  "error_weak_password": "La password è troppo debole",
+  "error_invalid_email": "Indirizzo email non valido",
+  "error_network": "Errore di rete, controlla la connessione",
+  "error_too_many_requests": "Troppi tentativi, riprova più tardi",
+  "error_unknown": "Qualcosa è andato storto, riprova"
+}

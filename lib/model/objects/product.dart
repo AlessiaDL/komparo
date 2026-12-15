@@ -69,4 +69,10 @@ class Product {
     if (offers.isEmpty) return null;
     return offers.map((o)=>o.price).reduce(max);
   }
+
+  bool matches(String query){
+    final q=query.trim().toLowerCase();
+    if(q.isEmpty) return true;
+    return title.toLowerCase().contains(q) || brand.toLowerCase().contains(q) || category.displayName.toLowerCase().contains(q);
+  }
 }
