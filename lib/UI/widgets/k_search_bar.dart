@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/UI/utils/price_format.dart';
 
 class KSearchBar extends StatefulWidget {
   final String hintText;
@@ -67,7 +68,7 @@ class _KSearchBarState extends State<KSearchBar> {
 
                   return results.map((p)=> ListTile(title: Text(p.title),
                   subtitle: Text(p.brand),
-                  trailing: p.bestPrice == null ? null : Text('€ ${p.bestPrice}'),
+                  trailing: p.bestPrice == null ? null : Text(p.bestPrice!.toEuro()),
                   onTap: () {
                     controller.closeView(p.title);
                   }));

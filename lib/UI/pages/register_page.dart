@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
 import 'package:komparo/config/links.dart';
@@ -19,7 +18,6 @@ class _RegisterPageState extends State<RegisterPage> {
   static const _minStrength = 3;
   static final _privacyUrl = Uri.parse(privacyPolicyUrl);
   bool _isLoading = false;
-  late final _privacyRecognizer = TapGestureRecognizer()..onTap = _openPrivacy;
 
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -30,7 +28,6 @@ class _RegisterPageState extends State<RegisterPage> {
   void dispose() {
     _usernameController.dispose();
     _emailController.dispose();
-    _privacyRecognizer.dispose();
     super.dispose();
   }
 
@@ -172,20 +169,20 @@ class _RegisterPageState extends State<RegisterPage> {
             onChanged: (v) => setState(() => _agreed = v ?? false),
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: EdgeInsets.zero,
-            title: Text.rich(
-              TextSpan(
-                text: 'Accetto i Termini di servizio e l\'',
-                children: [
-                  TextSpan(
-                    text: 'Informativa sulla privacy',
+            title: Wrap(
+              children: [
+                const Text('Accetto i Termini di servizio e l\''),
+                GestureDetector(
+                  onTap: _openPrivacy,
+                  child: Text(
+                    'Informativa sulla privacy',
                     style: TextStyle(
                       color: scheme.primary,
                       decoration: TextDecoration.underline,
                     ),
-                    recognizer: _privacyRecognizer,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 8),

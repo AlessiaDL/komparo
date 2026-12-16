@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/widgets/fade_scale_item.dart';
 import 'package:komparo/UI/widgets/product_card.dart';
 
@@ -22,7 +23,6 @@ class FadeCarousel extends StatefulWidget{
 
 class _FadePageCarouselState extends State<FadeCarousel> {
   late final PageController _pageController;
-  double _currentPage = 0.0;
 
   @override
   void initState() {
@@ -30,19 +30,17 @@ class _FadePageCarouselState extends State<FadeCarousel> {
     _pageController = PageController(
       viewportFraction: widget.viewportFraction,
     );
-    _pageController.addListener(_onScroll);
   }
 
-  void _onScroll() {
-    if (!_pageController.hasClients || _pageController.page == null) return;
-    setState(() {
-      _currentPage = _pageController.page!;
-    });
+  double get _currentPage {
+    if (!_pageController.hasClients || !_pageController.position.haveDimensions) {
+      return _pageController.initialPage.toDouble();
+    }
+    return _pageController.page ?? _pageController.initialPage.toDouble();
   }
 
   @override
   void dispose() {
-    _pageController.removeListener(_onScroll);
     _pageController.dispose();
     super.dispose();
   }
@@ -56,9 +54,21 @@ class _FadePageCarouselState extends State<FadeCarousel> {
         scrollDirection: Axis.vertical,
         itemCount: widget.products.length,
         itemBuilder: (context, index) {
-          return FadeScaleItem(
-            distance: (index - _currentPage).abs(),
-            child: ProductCard(product: widget.products[index]),
+          return AnimatedBuilder(
+            animation: _pageController,
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ListingDetail(product: widget.products[index])),
+              ),
+              child: ProductCard(product: widget.products[index]),
+            ),
+            builder: (context, child) {
+              return FadeScaleItem(
+                distance: (index - _currentPage).abs(),
+                child: child!,
+              );
+            },
           );
         },
       ),
