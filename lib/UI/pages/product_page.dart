@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:komparo/model/managers/database_manager.dart';
+import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_price_trend_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_similar_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_stores_tab.dart';
 
-class ListingDetail extends StatefulWidget {
+class ProductPage extends StatefulWidget {
   final Product product;
 
-  const ListingDetail({super.key, required this.product});
+  const ProductPage({super.key, required this.product});
 
   @override
-  State<ListingDetail> createState() => _ListingDetailState();
+  State<ProductPage> createState() => _ProductPageState();
 }
 
-class _ListingDetailState extends State<ListingDetail>
+class _ProductPageState extends State<ProductPage>
     with SingleTickerProviderStateMixin {
-  bool _favorite = false;
   late TabController _controller;
   @override
   void initState() {
@@ -33,7 +36,7 @@ class _ListingDetailState extends State<ListingDetail>
 
   Widget _tab(IconData icon, String label) {
     return Tab(
-      height: 40,
+      height: 34,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [Icon(icon, size: 18), const SizedBox(width: 6), Text(label)],
@@ -45,18 +48,32 @@ class _ListingDetailState extends State<ListingDetail>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final userId = AuthenticationManager().currentUser!.uid;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.product.title),
+        toolbarHeight: 52,
+        centerTitle: true,
+        leading: Center(
+          child: IconButton(
+            tooltip: 'Indietro',
+            style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHighest),
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          ),
+        ),
+        title: Text(
+          widget.product.title,
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
+          preferredSize: const Size.fromHeight(46),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
             child: Container(
-              padding: const EdgeInsets.all(3),
+              padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: scheme.outlineVariant),
               ),
               child: TabBar(
@@ -67,7 +84,7 @@ class _ListingDetailState extends State<ListingDetail>
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
                   color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 labelColor: scheme.primary,
                 unselectedLabelColor: scheme.onSurfaceVariant,
@@ -82,13 +99,22 @@ class _ListingDetailState extends State<ListingDetail>
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: _favorite ? 'Remove from favorites' : 'Add to favorites',
-            isSelected: _favorite,
-            onPressed: () => setState(() => _favorite = !_favorite),
-            icon: const Icon(Icons.favorite_border),
-            selectedIcon: const Icon(Icons.favorite),
+          StreamBuilder<List<Favorite>>(
+            stream: DatabaseManager().watchFavorites(userId),
+            builder: (context, snapshot) {
+              final favorites = snapshot.data ?? [];
+              final isFavorite = favorites.any((f) => f.productId == widget.product.id);
+              return IconButton(
+                tooltip: isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
+                style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHighest),
+                isSelected: isFavorite,
+                onPressed: () => DatabaseManager().toggleFavorite(userId, widget.product.id, isFavorite),
+                icon: const Icon(Icons.favorite_border, size: 20),
+                selectedIcon: const Icon(Icons.favorite, size: 20, color: Colors.red),
+              );
+            },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: TabBarView(
@@ -102,14 +128,10 @@ class _ListingDetailState extends State<ListingDetail>
       ),
       bottomSheet: BestOfferBar(
         product: widget.product,
-        onPressed: () => _showDemo(context, 'Buy now (demo)'),
+        onPressed: widget.product.bestOffer == null
+            ? null
+            : () => openLink(context, widget.product.bestOffer!.url),
       ),
     );
   }
-}
-
-void _showDemo(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
 }

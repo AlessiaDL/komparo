@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class DatabaseManager {
@@ -13,7 +14,29 @@ class DatabaseManager {
   Stream<List<Product>> watchProducts(){
   final productsStream = _firestore
       .collection('products')
-      .snapshots().map((querySnapshot) => [for (final doc in querySnapshot.docs) Product.fromJson(doc.data(), doc.id)]);
+      .snapshots().map((snapshot) => [for (final doc in snapshot.docs) Product.fromJson(doc.data(), doc.id)]);
   return productsStream;
+  }
+
+  //gestione preferiti
+
+  CollectionReference<Map<String, dynamic>> _favoritesOf(String userId) {
+    return _firestore.collection('users').doc(userId).collection('favorites');
+  }
+
+  Stream<List<Favorite>> watchFavorites(String userId) {
+    return _favoritesOf(userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => [for (final doc in snapshot.docs) Favorite.fromJson(doc.data(), doc.id)]);
+  }
+
+  Future<void> toggleFavorite(String userId, String productId, bool isFavorite) async {
+    final doc = _favoritesOf(userId).doc(productId);
+    if (isFavorite) {
+      await doc.delete();
+    } else {
+      await doc.set(Favorite(productId: productId).toJson());
+    }
   }
 }

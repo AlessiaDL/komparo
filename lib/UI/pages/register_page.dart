@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
 import 'package:komparo/config/links.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/model/support/log_in_result.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -16,7 +16,6 @@ class _RegisterPageState extends State<RegisterPage> {
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final _usernamePattern = RegExp(r'^[A-Za-z0-9._]{3,20}$');
   static const _minStrength = 3;
-  static final _privacyUrl = Uri.parse(privacyPolicyUrl);
   bool _isLoading = false;
 
   final _usernameController = TextEditingController();
@@ -29,11 +28,6 @@ class _RegisterPageState extends State<RegisterPage> {
     _usernameController.dispose();
     _emailController.dispose();
     super.dispose();
-  }
-
-  Future<void> _openPrivacy() async {
-    final opened = await launchUrl(_privacyUrl, mode: LaunchMode.externalApplication);
-    if (!opened && mounted) _showMessage('Impossibile aprire il link');
   }
 
   String get _username => _usernameController.text.trim();
@@ -173,7 +167,7 @@ class _RegisterPageState extends State<RegisterPage> {
               children: [
                 const Text('Accetto i Termini di servizio e l\''),
                 GestureDetector(
-                  onTap: _openPrivacy,
+                  onTap: () => openLink(context, privacyPolicyUrl),
                   child: Text(
                     'Informativa sulla privacy',
                     style: TextStyle(

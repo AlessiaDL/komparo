@@ -14,7 +14,6 @@ class Layout extends StatelessWidget {
       length: 3,
       child: Scaffold(
         body: const TabBarView(
-          physics: NeverScrollableScrollPhysics(),
           children: [
             HomePage(),
             FavoritesPage(),

@@ -32,6 +32,8 @@ class Product {
 
   double? get bestPrice => bestOffer?.price;
 
+  String get categoryName => category.displayName;
+
   factory Product.fromJson(Map<String, dynamic> json, String id) {
     return Product(
       id: id,

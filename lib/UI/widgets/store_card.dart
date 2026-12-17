@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/theme/komparo_theme.dart';
+import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/discount_badge.dart';
 import 'package:komparo/model/objects/offer.dart';
@@ -176,7 +177,7 @@ class StoreCard extends StatelessWidget {
             Material(
               type: MaterialType.transparency,
               child: InkWell(
-                onTap: () => _showDemo(context, store.displayName),
+                onTap: () => openLink(context, offer.url),
               ),
             ),
           ],
@@ -184,10 +185,4 @@ class StoreCard extends StatelessWidget {
       ),
     );
   }
-}
-
-void _showDemo(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
 }

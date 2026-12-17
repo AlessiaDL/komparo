@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-
+import 'package:komparo/UI/pages/product_page.dart';
 class KSearchBar extends StatefulWidget {
   final String hintText;
   final List<Product> products;
@@ -71,6 +71,9 @@ class _KSearchBarState extends State<KSearchBar> {
                   trailing: p.bestPrice == null ? null : Text(p.bestPrice!.toEuro()),
                   onTap: () {
                     controller.closeView(p.title);
+                    Navigator.of(this.context).push(
+                      MaterialPageRoute(builder: (context) => ProductPage(product: p)),
+                    );
                   }));
             },
           ),

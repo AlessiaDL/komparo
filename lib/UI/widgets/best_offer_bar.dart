@@ -15,7 +15,7 @@ class BestOfferBar extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border(top: BorderSide(color: scheme.outlineVariant)),
@@ -34,7 +34,7 @@ class BestOfferBar extends StatelessWidget {
                   child: Text(
                     product.bestPrice?.toEuro() ?? '—',
                     maxLines: 1,
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -42,7 +42,7 @@ class BestOfferBar extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   product.bestOffer?.store.displayName ?? '',
-                  style: theme.textTheme.titleMedium?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                   maxLines: 1,
@@ -75,7 +75,7 @@ class BestOfferBar extends StatelessWidget {
                   backgroundColor: Colors.transparent,
                   foregroundColor: Colors.white,
                   shadowColor: Colors.transparent,
-                  minimumSize: const Size(0, 56),
+                  minimumSize: const Size(0, 46),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
