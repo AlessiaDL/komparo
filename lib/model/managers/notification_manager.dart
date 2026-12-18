@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationManager{
 
@@ -103,7 +104,24 @@ class NotificationManager{
   if (kDebugMode) {
   print('Permission granted: ${settings.authorizationStatus}');
   }
-  await messaging.register();
+  if (await isEnabled()) {
+    await messaging.register();
+  }
+  }
+
+  Future<bool> isEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('notifications_enabled') ?? true;
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('notifications_enabled', enabled);
+    if (enabled) {
+      await messaging.register();
+    } else {
+      await messaging.unregister();
+    }
   }
 
   void _handleNotificationTap(String? productId) {

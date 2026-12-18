@@ -5,6 +5,7 @@ import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
+import 'package:komparo/UI/widgets/heart_icon.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_price_trend_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_similar_tab.dart';
@@ -106,11 +107,10 @@ class _ProductPageState extends State<ProductPage>
               final isFavorite = favorites.any((f) => f.productId == widget.product.id);
               return IconButton(
                 tooltip: isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
-                style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHighest),
                 isSelected: isFavorite,
                 onPressed: () => DatabaseManager().toggleFavorite(userId, widget.product.id, isFavorite),
-                icon: const Icon(Icons.favorite_border, size: 20),
-                selectedIcon: const Icon(Icons.favorite, size: 20, color: Colors.red),
+                icon: const HeartIcon(filled: false),
+                selectedIcon: const HeartIcon(filled: true),
               );
             },
           ),

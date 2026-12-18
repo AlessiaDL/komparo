@@ -35,6 +35,8 @@ class KomparoTheme {
       onSurfaceVariant: Color(0xFF555B64),
       outline: Color(0xFFD5CFC0),
       outlineVariant: Color(0xFFE6E1D6),
+      inverseSurface: lightText,
+      onInverseSurface: darkText,
     );
 
     return ThemeData(

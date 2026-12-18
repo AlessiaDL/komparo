@@ -26,6 +26,14 @@ class AuthenticationManager {
     return (user.email ?? '').split('@').first;
   }
 
+  String? get email{
+    final user=currentUser;
+    if (user == null || user.isAnonymous) return null;
+    final email=user.email;
+    if (email != null && email.isNotEmpty) return email;
+    return null;
+  }
+
 
 
 

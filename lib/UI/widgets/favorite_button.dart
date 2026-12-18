@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:komparo/UI/widgets/heart_icon.dart';
 
 class FavoriteButton extends StatefulWidget {
   final bool initialValue;
@@ -17,10 +18,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: _hearted ? 'Remove from favorites' : 'Add to favorites',
-      icon: Icon(
-        _hearted ? Icons.favorite : Icons.favorite_border,
-        color: _hearted ? Colors.red : null,
-      ),
+      icon: HeartIcon(filled: _hearted),
       onPressed: () {
         setState(() => _hearted = !_hearted);
         widget.onChanged?.call(_hearted);

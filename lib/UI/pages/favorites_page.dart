@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/behaviors/app_localizations.dart';
-import 'package:komparo/UI/widgets/product_wishlist_card.dart';
+import 'package:komparo/UI/widgets/favorites/favorites_summary_row.dart';
+import 'package:komparo/UI/widgets/favorites/product_wishlist_card.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/support/favorites_support.dart';
 
-class FavoritesPage extends StatelessWidget {
+class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  String? _selectedProductId;
+
+  void _selectProduct(String productId) {
+    setState(() {
+      if (_selectedProductId == productId) {
+        _selectedProductId = null;
+      } else {
+        _selectedProductId = productId;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +46,20 @@ class FavoritesPage extends StatelessWidget {
                   stream: DatabaseManager().watchProducts(),
                   builder: (context, productsSnapshot) {
                     final products = productsSnapshot.data ?? [];
-                    final items = [
-                      for (final favorite in favorites)
-                        for (final product in products)
-                          if (product.id == favorite.productId) product,
-                    ];
-                    return _buildGrid(userId, items);
+                    final items = FavoritesSupport.favoriteProducts(
+                      favorites,
+                      products,
+                    );
+                    final belowTargetCount = FavoritesSupport.countBelowTarget(
+                      favorites,
+                      products,
+                    );
+                    return _buildList(
+                      userId,
+                      favorites,
+                      items,
+                      belowTargetCount,
+                    );
                   },
                 );
               },
@@ -40,35 +67,56 @@ class FavoritesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildGrid(String userId, List<Product> items) {
+  double? _targetPriceOf(List<Favorite> favorites, String productId) {
+    for (final favorite in favorites) {
+      if (favorite.productId == productId) {
+        return favorite.targetPrice;
+      }
+    }
+    return null;
+  }
+
+  Widget _buildList(
+    String userId,
+    List<Favorite> favorites,
+    List<Product> items,
+    int belowTargetCount,
+  ) {
+    final summary = FavoritesSummaryRow(
+      followedCount: items.length,
+      belowTargetCount: belowTargetCount,
+    );
+
     if (items.isEmpty) {
-      return const Center(child: Text('Your wishlist is empty'));
+      return ListView(
+        children: [
+          summary,
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('Your wishlist is empty')),
+          ),
+        ],
+      );
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.8,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-      ),
-      itemCount: items.length,
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 8),
+      itemCount: items.length + 1,
       itemBuilder: (context, i) {
-        final item = items[i];
-        return Stack(
-          children: [
-            Positioned.fill(child: ProductWishlistCard(product: item)),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                tooltip: 'Remove from favorites',
-                icon: const Icon(Icons.favorite, color: Colors.red),
-                onPressed: () => DatabaseManager().toggleFavorite(userId, item.id, true),
-              ),
-            ),
-          ],
+        if (i == 0) {
+          return summary;
+        }
+        final item = items[i - 1];
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: ProductWishlistCard(
+            product: item,
+            targetPrice: _targetPriceOf(favorites, item.id),
+            selected: item.id == _selectedProductId,
+            onTap: () => _selectProduct(item.id),
+            onRemove: () =>
+                DatabaseManager().toggleFavorite(userId, item.id, true),
+          ),
         );
       },
     );
