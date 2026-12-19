@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/support/avatar_reference.dart';
 
 class DatabaseManager {
   DatabaseManager._internal();
@@ -38,5 +39,18 @@ class DatabaseManager {
     } else {
       await doc.set(Favorite(productId: productId).toJson());
     }
+  }
+
+  Future<void> setAvatarReference(String userId, AvatarReference avatarReference) async {
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .set(avatarReference.toMap(), SetOptions(merge: true));
+  }
+
+  Stream<AvatarReference?> avatarReferenceStream(String userId) {
+    final reference = _firestore.collection('users').doc(userId);
+    final snapshots = reference.snapshots();
+    return snapshots.map((snapshot) => AvatarReference.fromMap(snapshot.data()));
   }
 }

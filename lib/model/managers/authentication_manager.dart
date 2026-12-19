@@ -26,12 +26,30 @@ class AuthenticationManager {
     return (user.email ?? '').split('@').first;
   }
 
+  String? get photoUrl{
+    final user = currentUser;
+    if(user==null) return null;
+    for( final provider in user.providerData){
+      if (provider.photoURL!=null) return provider.photoURL;
+    }
+    return null;
+  }
+
   String? get email{
     final user=currentUser;
     if (user == null || user.isAnonymous) return null;
     final email=user.email;
     if (email != null && email.isNotEmpty) return email;
     return null;
+  }
+
+  bool get isGoogleConnected {
+    final user = currentUser;
+    if (user == null) return false;
+    for (final provider in user.providerData) {
+      if (provider.providerId == 'google.com') return true;
+    }
+    return false;
   }
 
 
@@ -55,6 +73,20 @@ class AuthenticationManager {
   Future<LogInResult> signInWithGoogle() =>
       _run(() => _firebaseAuth.signInWithProvider(GoogleAuthProvider()));
 
+  Future<LogInResult> connectGoogle() => _run(() async {
+        try {
+          await currentUser!.linkWithProvider(GoogleAuthProvider());
+        } on FirebaseAuthException catch (e) {
+          final credential = e.credential;
+          if (e.code != 'credential-already-in-use' ||
+              !isGuest ||
+              credential == null) {
+            rethrow;
+          }
+          await _firebaseAuth.signInWithCredential(credential);
+        }
+      });
+
   Future<LogInResult> _run(Future<void> Function() action) async {
     try {
       await action();
@@ -75,6 +107,7 @@ class AuthenticationManager {
         'user-not-found' =>
           LogInResult.errorWrongCredentials,
         'email-already-in-use' => LogInResult.errorEmailAlreadyInUse,
+        'credential-already-in-use' => LogInResult.errorCredentialAlreadyInUse,
         'weak-password' => LogInResult.errorWeakPassword,
         'invalid-email' => LogInResult.errorInvalidEmail,
         'network-request-failed' => LogInResult.errorNetwork,

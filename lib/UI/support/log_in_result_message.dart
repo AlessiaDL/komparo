@@ -7,6 +7,8 @@ String logInResultMessage(BuildContext context, LogInResult result) {
     LogInResult.logged => null,
     LogInResult.errorWrongCredentials => 'error_wrong_credentials',
     LogInResult.errorEmailAlreadyInUse => 'error_email_already_in_use',
+    LogInResult.errorCredentialAlreadyInUse =>
+      'error_credential_already_in_use',
     LogInResult.errorWeakPassword => 'error_weak_password',
     LogInResult.errorInvalidEmail => 'error_invalid_email',
     LogInResult.errorNetwork => 'error_network',

@@ -59,7 +59,7 @@ dependencies {
 
 configurations.all {
     resolutionStrategy {
-        force("androidx.core:core:1.17.0")
-        force("androidx.core:core-ktx:1.17.0")
+        force("androidx.core:core:1.18.0")
+        force("androidx.core:core-ktx:1.18.0")
     }
 }

@@ -6,10 +6,12 @@ import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
 import 'package:komparo/UI/widgets/heart_icon.dart';
+import 'package:komparo/UI/widgets/price_alert/price_alert_sheet.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_price_trend_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_similar_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_stores_tab.dart';
+import 'package:komparo/UI/widgets/product_tabs/product_tab_bar.dart';
 
 class ProductPage extends StatefulWidget {
   final Product product;
@@ -23,6 +25,9 @@ class ProductPage extends StatefulWidget {
 class _ProductPageState extends State<ProductPage>
     with SingleTickerProviderStateMixin {
   late TabController _controller;
+  final _targetPriceController = TextEditingController();
+  final _targetPriceFocus = FocusNode();
+
   @override
   void initState() {
     super.initState();
@@ -32,15 +37,19 @@ class _ProductPageState extends State<ProductPage>
   @override
   void dispose() {
     _controller.dispose();
+    _targetPriceController.dispose();
+    _targetPriceFocus.dispose();
     super.dispose();
   }
 
-  Widget _tab(IconData icon, String label) {
-    return Tab(
-      height: 34,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 18), const SizedBox(width: 6), Text(label)],
+  void _showDraggableSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => PriceAlertSheet(
+        product: widget.product,
+        targetPriceController: _targetPriceController,
+        targetPriceFocus: _targetPriceFocus,
       ),
     );
   }
@@ -69,35 +78,7 @@ class _ProductPageState extends State<ProductPage>
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(46),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: scheme.outlineVariant),
-              ),
-              child: TabBar(
-                controller: _controller,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                labelColor: scheme.primary,
-                unselectedLabelColor: scheme.onSurfaceVariant,
-                tabs: [
-                  _tab(Icons.inventory_2_outlined, 'Prodotto'),
-                  _tab(Icons.local_offer_outlined, 'Offerte'),
-                  _tab(Icons.show_chart, 'Andamento'),
-                  _tab(Icons.grid_view_outlined, 'Simili'),
-                ],
-              ),
-            ),
-          ),
+          child: ProductTabBar(controller: _controller),
         ),
         actions: [
           StreamBuilder<List<Favorite>>(
@@ -108,7 +89,8 @@ class _ProductPageState extends State<ProductPage>
               return IconButton(
                 tooltip: isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
                 isSelected: isFavorite,
-                onPressed: () => DatabaseManager().toggleFavorite(userId, widget.product.id, isFavorite),
+                //onPressed: () => DatabaseManager().toggleFavorite(userId, widget.product.id, isFavorite),
+                onPressed: () => _showDraggableSheet(context),
                 icon: const HeartIcon(filled: false),
                 selectedIcon: const HeartIcon(filled: true),
               );
