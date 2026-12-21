@@ -4,9 +4,7 @@ import 'package:komparo/UI/widgets/product_overlay.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
-  final VoidCallback? onCompare;
-
-  const ProductCard({super.key, required this.product, this.onCompare});
+  const ProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +18,7 @@ class ProductCard extends StatelessWidget {
               child: Image.network(product.imageUrl!, fit: BoxFit.cover),
             ),
           Positioned.fill(
-            child: ProductOverlay(product: product, onCompare: onCompare),
+            child: ProductOverlay(product: product),
           ),
         ],
       ),

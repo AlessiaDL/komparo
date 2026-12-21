@@ -23,6 +23,7 @@ class FadeCarousel extends StatefulWidget{
 
 class _FadePageCarouselState extends State<FadeCarousel> {
   late final PageController _pageController;
+  var _currentPage = 0.0;
 
   @override
   void initState() {
@@ -30,13 +31,7 @@ class _FadePageCarouselState extends State<FadeCarousel> {
     _pageController = PageController(
       viewportFraction: widget.viewportFraction,
     );
-  }
-
-  double get _currentPage {
-    if (!_pageController.hasClients || !_pageController.position.haveDimensions) {
-      return _pageController.initialPage.toDouble();
-    }
-    return _pageController.page ?? _pageController.initialPage.toDouble();
+    _pageController.addListener(() => setState(() => _currentPage = _pageController.page ?? 0));
   }
 
   @override
@@ -47,31 +42,51 @@ class _FadePageCarouselState extends State<FadeCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      child: PageView.builder(
-        controller: _pageController,
-        scrollDirection: Axis.vertical,
-        itemCount: widget.products.length,
-        itemBuilder: (context, index) {
-          return AnimatedBuilder(
-            animation: _pageController,
-            child: GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ProductPage(product: widget.products[index])),
+    return Column(
+      children: [
+        SizedBox(
+          height: widget.height,
+          child: _buildPageView(),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(widget.products.length, (index) {
+            final active = (index - _currentPage).abs() < 0.5;
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: active ? 12 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: active
+                    ? Theme.of(context).primaryColor
+                    : Colors.grey.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(4),
               ),
-              child: ProductCard(product: widget.products[index]),
+            );
+          }),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildPageView() {
+    return PageView.builder(
+      controller: _pageController,
+      scrollDirection: Axis.horizontal,
+      itemCount: widget.products.length,
+      itemBuilder: (context, index) {
+        return FadeScaleItem(
+          distance: (index - _currentPage).abs(),
+          child: GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ProductPage(product: widget.products[index])),
             ),
-            builder: (context, child) {
-              return FadeScaleItem(
-                distance: (index - _currentPage).abs(),
-                child: child!,
-              );
-            },
-          );
-        },
-      ),
+            child: ProductCard(product: widget.products[index]),
+          ),
+        );
+      },
     );
   }
 }

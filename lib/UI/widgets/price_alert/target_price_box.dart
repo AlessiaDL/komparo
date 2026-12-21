@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/favorites_support.dart';
+import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/price_alert/price_box.dart';
 import 'package:komparo/UI/widgets/price_alert/price_box_styles.dart';
 
@@ -20,8 +21,7 @@ class TargetPriceBox extends StatelessWidget {
   });
 
   String _percentLabel() {
-    final text = controller.text.replaceAll(',', '.');
-    final targetPrice = double.tryParse(text);
+    final targetPrice = controller.text.toPrice();
     if (targetPrice == null) return '';
     final percent = FavoritesSupport.missingPercent(product, targetPrice);
     if (percent == null) return '';

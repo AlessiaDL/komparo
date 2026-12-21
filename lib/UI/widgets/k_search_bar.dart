@@ -37,7 +37,7 @@ class _KSearchBarState extends State<KSearchBar> {
                 elevation: const WidgetStatePropertyAll<double>(0),
                 shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
                 backgroundColor: WidgetStatePropertyAll<Color>(
-                  scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                  scheme.surfaceContainerLowest,
                 ),
                 padding: const WidgetStatePropertyAll<EdgeInsets>(
                   EdgeInsets.symmetric(horizontal: 16.0),

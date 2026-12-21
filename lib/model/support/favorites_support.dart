@@ -1,4 +1,5 @@
 import 'package:komparo/model/objects/favorite.dart';
+import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class FavoritesSupport {
@@ -76,4 +77,14 @@ class FavoritesSupport {
     }
     return ((list - targetPrice) / list * 100).round();
   }
+
+  static double? minimumPriceLastNDays(List<PricePoint> history){
+        if(history.isEmpty) {return null;}
+        double minimum=history[0].price;
+        for (final point in history){
+          if(point.price < minimum) minimum=point.price;
+        }
+        return minimum;
+  }
+
 }

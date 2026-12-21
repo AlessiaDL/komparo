@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:komparo/model/managers/database_manager.dart';
+import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/UI/utils/price_format.dart';
+import 'package:komparo/UI/widgets/price_alert/lowest_price_box.dart';
 import 'package:komparo/UI/widgets/price_alert/percent_box.dart';
+import 'package:komparo/UI/widgets/price_alert/price_alert_header.dart';
+import 'package:komparo/UI/widgets/price_alert/save_alert_button.dart';
 import 'package:komparo/UI/widgets/price_alert/target_price_box.dart';
+import 'package:komparo/UI/widgets/price_alert/target_price_slider.dart';
 import 'package:komparo/UI/widgets/price_alert/today_price_box.dart';
 
 class PriceAlertSheet extends StatefulWidget {
   final Product product;
+  final bool isFavorite;
   final TextEditingController targetPriceController;
   final FocusNode targetPriceFocus;
 
   const PriceAlertSheet({
     super.key,
     required this.product,
+    required this.isFavorite,
     required this.targetPriceController,
     required this.targetPriceFocus,
   });
@@ -21,8 +31,43 @@ class PriceAlertSheet extends StatefulWidget {
 }
 
 class _PriceAlertSheetState extends State<PriceAlertSheet> {
+  late Stream<List<PricePoint>> _historyStream;
+  @override
+  void initState(){
+    super.initState();
+    _historyStream=DatabaseManager().watchPriceHistory(widget.product.id,30);
+  }
+
   void _updatePrice() {
     setState(() {});
+  }
+
+  double _sliderValue() {
+    final max = widget.product.bestPrice!;
+    final targetPrice = widget.targetPriceController.text.toPrice();
+    if (targetPrice == null || targetPrice > max) {
+      return max;
+    }
+    return targetPrice;
+  }
+
+  void _onSliderChanged(double value) {
+    widget.targetPriceController.text = value.toPriceText();
+    _updatePrice();
+  }
+
+  Future<void> _saveAndNotify() async {
+    final userId = AuthenticationManager().currentUser!.uid;
+    final targetPrice = widget.targetPriceController.text.toPrice();
+    await DatabaseManager().toggleFavorite(
+      userId,
+      widget.product.id,
+      widget.isFavorite,
+      targetPrice: targetPrice,
+    );
+    if (mounted) {
+      Navigator.pop(context);
+    }
   }
 
   Widget _percentBox(int percent) {
@@ -36,16 +81,15 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: DraggableScrollableSheet(
-        initialChildSize: 0.5,
-        minChildSize: 0.25,
-        maxChildSize: 0.9,
-        expand: false,
-        builder: (context, scrollController) => ListView(
-          controller: scrollController,
-          padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
               child: Container(
@@ -53,17 +97,12 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outline,
+                  color: scheme.outline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-            Text(
-              widget.product.title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            PriceAlertHeader(product: widget.product),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -92,6 +131,17 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
                 Expanded(child: _percentBox(20)),
               ],
             ),
+            const SizedBox(height: 12),
+            if (widget.product.bestPrice != null)
+              TargetPriceSlider(
+                value: _sliderValue(),
+                max: widget.product.bestPrice!,
+                onChanged: _onSliderChanged,
+              ),
+            const SizedBox(height: 12),
+            LowestPriceBox(historyStream: _historyStream),
+            const SizedBox(height: 24),
+            SaveAlertButton(onPressed: _saveAndNotify),
           ],
         ),
       ),

@@ -8,13 +8,11 @@ import 'package:komparo/UI/widgets/store_label.dart';
 
 class ProductOverlay extends StatelessWidget {
   final Product product;
-  final VoidCallback? onCompare;
   final ValueChanged<bool>? onFavoriteChanged;
 
   const ProductOverlay({
     super.key,
     required this.product,
-    this.onCompare,
     this.onFavoriteChanged,
   });
 
@@ -46,28 +44,7 @@ class ProductOverlay extends StatelessWidget {
           left: 20,
           right: 16,
           bottom: 16,
-          child: ProductInfo(
-            product: product,
-            trailing: OutlinedButton.icon(
-              onPressed: onCompare ?? () {},
-              icon: const Icon(Icons.chevron_right_rounded, size: 18),
-              iconAlignment: IconAlignment.end,
-              label: const Text('Confronta'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white38),
-                padding: const EdgeInsets.only(left: 14, right: 8),
-                minimumSize: const Size(0, 40),
-                textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-          ),
+          child: ProductInfo(product: product),
         ),
         if (product.bestOffer != null)
           Positioned(

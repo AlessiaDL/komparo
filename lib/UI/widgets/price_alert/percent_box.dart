@@ -24,7 +24,7 @@ class PercentBox extends StatelessWidget {
     if (todayPrice == null) return const SizedBox();
     final discount = todayPrice * percent / 100;
     final newPrice = todayPrice - discount;
-    final newPriceText = newPrice.toStringAsFixed(2).replaceAll('.', ',');
+    final newPriceText = newPrice.toPriceText();
     final isSelected = controller.text == newPriceText;
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -37,10 +37,17 @@ class PercentBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? scheme.secondary.withValues(alpha: 0.35)
-              : scheme.surface,
+              : scheme.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
           border: Border.all(
-            color: isSelected ? scheme.secondary : Colors.transparent,
+            color: isSelected ? scheme.secondary : scheme.outline,
             width: 1.5,
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:komparo/model/objects/favorite.dart';
+import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/avatar_reference.dart';
 
@@ -19,6 +20,18 @@ class DatabaseManager {
   return productsStream;
   }
 
+  Stream<List<PricePoint>> watchPriceHistory(String productId, int days) {
+    final limit = DateTime.now().subtract(Duration(days: days));
+    return _firestore
+        .collection('products')
+        .doc(productId)
+        .collection('price_history')
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(limit))
+        .orderBy('date')
+        .snapshots()
+        .map((snapshot) => [for (final doc in snapshot.docs) PricePoint.fromJson(doc.data(), doc.id)]);
+  }
+
   //gestione preferiti
 
   CollectionReference<Map<String, dynamic>> _favoritesOf(String userId) {
@@ -32,12 +45,14 @@ class DatabaseManager {
         .map((snapshot) => [for (final doc in snapshot.docs) Favorite.fromJson(doc.data(), doc.id)]);
   }
 
-  Future<void> toggleFavorite(String userId, String productId, bool isFavorite) async {
+  Future<void> toggleFavorite(String userId, String productId, bool isFavorite, {double? targetPrice}) async {
     final doc = _favoritesOf(userId).doc(productId);
-    if (isFavorite) {
+    if (isFavorite && targetPrice == null) {
       await doc.delete();
+    } else if (isFavorite) {
+      await doc.update({'targetPrice': targetPrice});
     } else {
-      await doc.set(Favorite(productId: productId).toJson());
+      await doc.set(Favorite(productId: productId, targetPrice: targetPrice).toJson());
     }
   }
 

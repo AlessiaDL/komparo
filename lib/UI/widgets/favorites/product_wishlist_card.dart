@@ -4,7 +4,7 @@ import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/gradient_button.dart';
 import 'package:komparo/UI/widgets/favorites/price_drop_path.dart';
-import 'package:komparo/UI/widgets/favorites/wishlist_product_header.dart';
+import 'package:komparo/UI/widgets/favorites/product_wishlist_header.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class ProductWishlistCard extends StatelessWidget {
