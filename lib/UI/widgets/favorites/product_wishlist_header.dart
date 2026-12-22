@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/heart_icon.dart';
+import 'package:komparo/UI/widgets/bell_icon.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class WishlistProductHeader extends StatelessWidget {
@@ -121,8 +121,8 @@ class WishlistProductHeader extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: IconButton(
-            tooltip: 'Rimuovi dai preferiti',
-            icon: const HeartIcon(filled: true),
+            tooltip: 'Disattiva avviso',
+            icon: const BellIcon(filled: true),
             onPressed: onRemove,
           ),
         ),

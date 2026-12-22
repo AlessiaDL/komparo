@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/behaviors/app_localizations.dart';
+import 'package:komparo/UI/pages/alerts_page.dart';
 import 'package:komparo/UI/pages/favorites_page.dart';
 import 'package:komparo/UI/pages/home_page.dart';
 import 'package:komparo/UI/pages/profile_page.dart';
@@ -11,12 +12,13 @@ class Layout extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         body: const TabBarView(
           children: [
             HomePage(),
             FavoritesPage(),
+            AlertsPage(),
             ProfilePage(),
           ],
         ),
@@ -37,6 +39,7 @@ class Layout extends StatelessWidget {
               tabs: [
                 Tab(text: localizations.translate('home'), icon: const Icon(Icons.home_rounded)),
                 Tab(text: localizations.translate('favorites'), icon: const Icon(Icons.favorite_rounded)),
+                const Tab(text: 'Avvisi', icon: Icon(Icons.notifications_rounded)),
                 Tab(text: localizations.translate('profile'), icon: const Icon(Icons.person_rounded)),
               ],
             ),

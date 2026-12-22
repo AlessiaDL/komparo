@@ -1,16 +1,16 @@
-import 'package:komparo/model/objects/favorite.dart';
+import 'package:komparo/model/objects/price_alert.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class FavoritesSupport {
-  static List<Product> favoriteProducts(
-    List<Favorite> favorites,
+  static List<Product> alertProducts(
+    List<PriceAlert> alerts,
     List<Product> products,
   ) {
     final result = <Product>[];
-    for (final favorite in favorites) {
+    for (final alert in alerts) {
       for (final product in products) {
-        if (product.id == favorite.productId) {
+        if (product.id == alert.productId) {
           result.add(product);
         }
       }
@@ -19,16 +19,15 @@ class FavoritesSupport {
   }
 
   static int countBelowTarget(
-    List<Favorite> favorites,
+    List<PriceAlert> alerts,
     List<Product> products,
   ) {
     int count = 0;
-    for (final favorite in favorites) {
+    for (final alert in alerts) {
       for (final product in products) {
-        if (product.id == favorite.productId &&
-            favorite.targetPrice != null &&
+        if (product.id == alert.productId &&
             product.bestPrice != null &&
-            product.bestPrice! <= favorite.targetPrice!) {
+            product.bestPrice! <= alert.targetPrice) {
           count++;
         }
       }

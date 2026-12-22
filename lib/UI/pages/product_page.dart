@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
-import 'package:komparo/model/objects/favorite.dart';
+import 'package:komparo/model/objects/price_alert.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/open_link.dart';
+import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
 import 'package:komparo/UI/widgets/price_alert/price_alert_sheet.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
@@ -26,11 +27,17 @@ class _ProductPageState extends State<ProductPage>
   late TabController _controller;
   final _targetPriceController = TextEditingController();
   final _targetPriceFocus = FocusNode();
+  late String _userId;
+  late Stream<bool> _isFavoriteStream;
+  late Stream<PriceAlert?> _alertStream;
 
   @override
   void initState() {
     super.initState();
     _controller = TabController(length: 4, vsync: this);
+    _userId = AuthenticationManager().currentUser!.uid;
+    _isFavoriteStream = DatabaseManager().watchIsFavorite(_userId, widget.product.id);
+    _alertStream = DatabaseManager().watchAlert(_userId, widget.product.id);
   }
 
   @override
@@ -41,24 +48,47 @@ class _ProductPageState extends State<ProductPage>
     super.dispose();
   }
 
-  void _showDraggableSheet(BuildContext context, bool isFavorite) {
-    showModalBottomSheet(
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _onHeartPressed(bool isFavorite) async {
+    await DatabaseManager().toggleFavorite(_userId, widget.product.id, isFavorite);
+    if (!mounted) {
+      return;
+    }
+    if (isFavorite) {
+      _showMessage('Rimosso dai preferiti');
+    } else {
+      _showMessage('Aggiunto ai preferiti');
+    }
+  }
+
+  Future<void> _onBellPressed(PriceAlert? alert) async {
+    if (alert != null) {
+      _targetPriceController.text = alert.targetPrice.toPriceText();
+    }
+    final targetPrice = await showModalBottomSheet<double>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => PriceAlertSheet(
         product: widget.product,
-        isFavorite: isFavorite,
+        hasAlert: alert != null,
         targetPriceController: _targetPriceController,
         targetPriceFocus: _targetPriceFocus,
       ),
     );
+    if (targetPrice != null) {
+      await DatabaseManager().setAlert(_userId, widget.product.id, targetPrice);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final userId = AuthenticationManager().currentUser!.uid;
 
     return Scaffold(
       appBar: AppBar(
@@ -76,6 +106,24 @@ class _ProductPageState extends State<ProductPage>
           widget.product.title,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          StreamBuilder<bool>(
+            stream: _isFavoriteStream,
+            builder: (context, snapshot) {
+              final isFavorite = snapshot.data ?? false;
+              return IconButton(
+                tooltip: isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
+                style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHighest),
+                onPressed: () => _onHeartPressed(isFavorite),
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? scheme.error : scheme.onSurfaceVariant,
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(46),
           child: ProductTabBar(controller: _controller),
@@ -96,20 +144,29 @@ class _ProductPageState extends State<ProductPage>
             ? null
             : () => openLink(context, widget.product.bestOffer!.url),
       ),
-      floatingActionButton: StreamBuilder<List<Favorite>>(
-        stream: DatabaseManager().watchFavorites(userId),
+      floatingActionButton: StreamBuilder<PriceAlert?>(
+        stream: _alertStream,
         builder: (context, snapshot) {
-          final favorites = snapshot.data ?? [];
-          final isFavorite = favorites.any((f) => f.productId == widget.product.id);
-          return FloatingActionButton(
-            tooltip: isFavorite ? 'Modifica avviso prezzo' : 'Aggiungi ai preferiti',
-            shape: const CircleBorder(),
+          final alert = snapshot.data;
+          if (alert == null) {
+            return FloatingActionButton(
+              tooltip: 'Attiva avviso prezzo',
+              shape: const CircleBorder(),
+              backgroundColor: scheme.surfaceContainerLowest,
+              onPressed: () => _onBellPressed(null),
+              child: Icon(
+                Icons.notifications_none,
+                color: scheme.onSurfaceVariant,
+              ),
+            );
+          }
+          return FloatingActionButton.extended(
+            tooltip: 'Modifica avviso prezzo',
             backgroundColor: scheme.surfaceContainerLowest,
-            onPressed: () => _showDraggableSheet(context, isFavorite),
-            child: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? scheme.error : scheme.onSurfaceVariant,
-            ),
+            foregroundColor: scheme.primary,
+            onPressed: () => _onBellPressed(alert),
+            icon: const Icon(Icons.notifications_active),
+            label: Text(alert.targetPrice.toEuro()),
           );
         },
       ),

@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/behaviors/app_localizations.dart';
 import 'package:komparo/UI/widgets/favorites/favorites_summary_row.dart';
 import 'package:komparo/UI/widgets/favorites/product_wishlist_card.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
-import 'package:komparo/model/objects/favorite.dart';
+import 'package:komparo/model/objects/price_alert.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 
-class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key});
+class AlertsPage extends StatefulWidget {
+  const AlertsPage({super.key});
 
   @override
-  State<FavoritesPage> createState() => _FavoritesPageState();
+  State<AlertsPage> createState() => _AlertsPageState();
 }
 
-class _FavoritesPageState extends State<FavoritesPage> {
+class _AlertsPageState extends State<AlertsPage> {
   String? _selectedProductId;
 
   void _selectProduct(String productId) {
@@ -34,29 +33,29 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.translate('favorites')),
+        title: const Text('Avvisi'),
       ),
       body: userId == null
           ? const Center(child: Text('Your wishlist is empty'))
-          : StreamBuilder<List<Favorite>>(
-              stream: DatabaseManager().watchFavorites(userId),
-              builder: (context, favoritesSnapshot) {
-                final favorites = favoritesSnapshot.data ?? [];
+          : StreamBuilder<List<PriceAlert>>(
+              stream: DatabaseManager().watchAlerts(userId),
+              builder: (context, alertsSnapshot) {
+                final alerts = alertsSnapshot.data ?? [];
                 return StreamBuilder<List<Product>>(
                   stream: DatabaseManager().watchProducts(),
                   builder: (context, productsSnapshot) {
                     final products = productsSnapshot.data ?? [];
-                    final items = FavoritesSupport.favoriteProducts(
-                      favorites,
+                    final items = FavoritesSupport.alertProducts(
+                      alerts,
                       products,
                     );
                     final belowTargetCount = FavoritesSupport.countBelowTarget(
-                      favorites,
+                      alerts,
                       products,
                     );
                     return _buildList(
                       userId,
-                      favorites,
+                      alerts,
                       items,
                       belowTargetCount,
                     );
@@ -67,10 +66,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
     );
   }
 
-  double? _targetPriceOf(List<Favorite> favorites, String productId) {
-    for (final favorite in favorites) {
-      if (favorite.productId == productId) {
-        return favorite.targetPrice;
+  double? _targetPriceOf(List<PriceAlert> alerts, String productId) {
+    for (final alert in alerts) {
+      if (alert.productId == productId) {
+        return alert.targetPrice;
       }
     }
     return null;
@@ -78,7 +77,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Widget _buildList(
     String userId,
-    List<Favorite> favorites,
+    List<PriceAlert> alerts,
     List<Product> items,
     int belowTargetCount,
   ) {
@@ -111,11 +110,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: ProductWishlistCard(
             product: item,
-            targetPrice: _targetPriceOf(favorites, item.id),
+            targetPrice: _targetPriceOf(alerts, item.id),
             selected: item.id == _selectedProductId,
             onTap: () => _selectProduct(item.id),
-            onRemove: () =>
-                DatabaseManager().toggleFavorite(userId, item.id, true),
+            onRemove: () => DatabaseManager().deleteAlert(userId, item.id),
           ),
         );
       },

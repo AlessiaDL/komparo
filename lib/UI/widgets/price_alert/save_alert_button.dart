@@ -23,11 +23,11 @@ class SaveAlertButton extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.favorite, color: scheme.secondary),
+          Icon(Icons.notifications_active, color: scheme.secondary),
           const SizedBox(width: 8),
           const Flexible(
             child: Text(
-              'Salva nei preferiti e avvisami',
+              'Attiva avviso',
               overflow: TextOverflow.ellipsis,
             ),
           ),

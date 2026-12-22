@@ -14,14 +14,14 @@ import 'package:komparo/UI/widgets/price_alert/today_price_box.dart';
 
 class PriceAlertSheet extends StatefulWidget {
   final Product product;
-  final bool isFavorite;
+  final bool hasAlert;
   final TextEditingController targetPriceController;
   final FocusNode targetPriceFocus;
 
   const PriceAlertSheet({
     super.key,
     required this.product,
-    required this.isFavorite,
+    required this.hasAlert,
     required this.targetPriceController,
     required this.targetPriceFocus,
   });
@@ -56,15 +56,14 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
     _updatePrice();
   }
 
-  Future<void> _saveAndNotify() async {
-    final userId = AuthenticationManager().currentUser!.uid;
+  void _activateAlert() {
     final targetPrice = widget.targetPriceController.text.toPrice();
-    await DatabaseManager().toggleFavorite(
-      userId,
-      widget.product.id,
-      widget.isFavorite,
-      targetPrice: targetPrice,
-    );
+    Navigator.pop(context, targetPrice);
+  }
+
+  Future<void> _deactivateAlert() async {
+    final userId = AuthenticationManager().currentUser!.uid;
+    await DatabaseManager().deleteAlert(userId, widget.product.id);
     if (mounted) {
       Navigator.pop(context);
     }
@@ -141,7 +140,12 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
             const SizedBox(height: 12),
             LowestPriceBox(historyStream: _historyStream),
             const SizedBox(height: 24),
-            SaveAlertButton(onPressed: _saveAndNotify),
+            SaveAlertButton(onPressed: _activateAlert),
+            if (widget.hasAlert)
+              TextButton(
+                onPressed: _deactivateAlert,
+                child: const Text('Disattiva avviso'),
+              ),
           ],
         ),
       ),
