@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
-import 'package:komparo/model/objects/price_alert.dart';
+import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
@@ -29,7 +29,7 @@ class _ProductPageState extends State<ProductPage>
   final _targetPriceFocus = FocusNode();
   late String _userId;
   late Stream<bool> _isFavoriteStream;
-  late Stream<PriceAlert?> _alertStream;
+  late Stream<Alert?> _alertStream;
 
   @override
   void initState() {
@@ -66,7 +66,7 @@ class _ProductPageState extends State<ProductPage>
     }
   }
 
-  Future<void> _onBellPressed(PriceAlert? alert) async {
+  Future<void> _onBellPressed(Alert? alert) async {
     if (alert != null) {
       _targetPriceController.text = alert.targetPrice.toPriceText();
     }
@@ -144,7 +144,7 @@ class _ProductPageState extends State<ProductPage>
             ? null
             : () => openLink(context, widget.product.bestOffer!.url),
       ),
-      floatingActionButton: StreamBuilder<PriceAlert?>(
+      floatingActionButton: StreamBuilder<Alert?>(
         stream: _alertStream,
         builder: (context, snapshot) {
           final alert = snapshot.data;

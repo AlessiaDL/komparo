@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:komparo/model/objects/favorite.dart';
-import 'package:komparo/model/objects/price_alert.dart';
+import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/avatar_reference.dart';
@@ -68,24 +68,24 @@ class DatabaseManager {
     return _firestore.collection('users').doc(userId).collection('alerts');
   }
 
-  Stream<List<PriceAlert>> watchAlerts(String userId) {
+  Stream<List<Alert>> watchAlerts(String userId) {
     return _alertsOf(userId)
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snapshot) => [for (final doc in snapshot.docs) PriceAlert.fromJson(doc.data(), doc.id)]);
+        .map((snapshot) => [for (final doc in snapshot.docs) Alert.fromJson(doc.data(), doc.id)]);
   }
 
-  Stream<PriceAlert?> watchAlert(String userId, String productId) {
+  Stream<Alert?> watchAlert(String userId, String productId) {
     return _alertsOf(userId).doc(productId).snapshots().map((snapshot) {
       if (!snapshot.exists) {
         return null;
       }
-      return PriceAlert.fromJson(snapshot.data()!, snapshot.id);
+      return Alert.fromJson(snapshot.data()!, snapshot.id);
     });
   }
 
   Future<void> setAlert(String userId, String productId, double targetPrice) async {
-    final alert = PriceAlert(productId: productId, targetPrice: targetPrice);
+    final alert = Alert(productId: productId, targetPrice: targetPrice);
     await _alertsOf(userId).doc(productId).set(alert.toJson());
   }
 

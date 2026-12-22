@@ -1,10 +1,10 @@
-import 'package:komparo/model/objects/price_alert.dart';
+import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class FavoritesSupport {
   static List<Product> alertProducts(
-    List<PriceAlert> alerts,
+    List<Alert> alerts,
     List<Product> products,
   ) {
     final result = <Product>[];
@@ -19,7 +19,7 @@ class FavoritesSupport {
   }
 
   static int countBelowTarget(
-    List<PriceAlert> alerts,
+    List<Alert> alerts,
     List<Product> products,
   ) {
     int count = 0;

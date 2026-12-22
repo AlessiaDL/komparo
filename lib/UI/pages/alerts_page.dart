@@ -3,7 +3,7 @@ import 'package:komparo/UI/widgets/favorites/favorites_summary_row.dart';
 import 'package:komparo/UI/widgets/favorites/product_wishlist_card.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
-import 'package:komparo/model/objects/price_alert.dart';
+import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 
@@ -37,7 +37,7 @@ class _AlertsPageState extends State<AlertsPage> {
       ),
       body: userId == null
           ? const Center(child: Text('Your wishlist is empty'))
-          : StreamBuilder<List<PriceAlert>>(
+          : StreamBuilder<List<Alert>>(
               stream: DatabaseManager().watchAlerts(userId),
               builder: (context, alertsSnapshot) {
                 final alerts = alertsSnapshot.data ?? [];
@@ -66,7 +66,7 @@ class _AlertsPageState extends State<AlertsPage> {
     );
   }
 
-  double? _targetPriceOf(List<PriceAlert> alerts, String productId) {
+  double? _targetPriceOf(List<Alert> alerts, String productId) {
     for (final alert in alerts) {
       if (alert.productId == productId) {
         return alert.targetPrice;
@@ -77,7 +77,7 @@ class _AlertsPageState extends State<AlertsPage> {
 
   Widget _buildList(
     String userId,
-    List<PriceAlert> alerts,
+    List<Alert> alerts,
     List<Product> items,
     int belowTargetCount,
   ) {
