@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/utils/price_format.dart';
+import 'package:komparo/UI/widgets/favorite_button.dart';
 
 class ProductGridCard extends StatelessWidget {
   final Product product;
@@ -32,15 +33,26 @@ class ProductGridCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Container(
-                color: scheme.surfaceContainerHighest,
-                child: product.imageUrl != null
-                    ? Image.network(
-                        product.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => placeholder,
-                      )
-                    : placeholder,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      color: scheme.surfaceContainerHighest,
+                      child: product.imageUrl != null
+                          ? Image.network(
+                              product.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) => placeholder,
+                            )
+                          : placeholder,
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: FavoriteButton(productId: product.id),
+                  ),
+                ],
               ),
             ),
             Padding(
@@ -78,6 +90,15 @@ class ProductGridCard extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  if (product.bestOffer != null)
+                    Text(
+                      'da ${product.bestOffer!.store.displayName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),

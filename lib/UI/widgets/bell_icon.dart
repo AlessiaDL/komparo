@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class HeartIcon extends StatelessWidget {
+class BellIcon extends StatelessWidget {
   final bool filled;
   final double size;
 
-  const HeartIcon({super.key, required this.filled, this.size = 20});
+  const BellIcon({super.key, required this.filled, this.size = 20});
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +18,9 @@ class HeartIcon extends StatelessWidget {
         border: Border.all(color: scheme.outline, width: 1),
       ),
       child: Icon(
-        filled ? Icons.favorite : Icons.favorite_border,
+        filled ? Icons.notifications_active : Icons.notifications_none,
         size: size,
-        color: filled ? scheme.error : scheme.onSurfaceVariant,
+        color: filled ? scheme.primary : scheme.onSurfaceVariant,
       ),
     );
   }

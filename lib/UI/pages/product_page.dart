@@ -6,6 +6,7 @@ import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
+import 'package:komparo/UI/widgets/favorite_button.dart';
 import 'package:komparo/UI/widgets/price_alert/price_alert_sheet.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_price_trend_tab.dart';
@@ -28,7 +29,6 @@ class _ProductPageState extends State<ProductPage>
   final _targetPriceController = TextEditingController();
   final _targetPriceFocus = FocusNode();
   late String _userId;
-  late Stream<bool> _isFavoriteStream;
   late Stream<Alert?> _alertStream;
 
   @override
@@ -36,7 +36,6 @@ class _ProductPageState extends State<ProductPage>
     super.initState();
     _controller = TabController(length: 4, vsync: this);
     _userId = AuthenticationManager().currentUser!.uid;
-    _isFavoriteStream = DatabaseManager().watchIsFavorite(_userId, widget.product.id);
     _alertStream = DatabaseManager().watchAlert(_userId, widget.product.id);
   }
 
@@ -46,24 +45,6 @@ class _ProductPageState extends State<ProductPage>
     _targetPriceController.dispose();
     _targetPriceFocus.dispose();
     super.dispose();
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _onHeartPressed(bool isFavorite) async {
-    await DatabaseManager().toggleFavorite(_userId, widget.product.id, isFavorite);
-    if (!mounted) {
-      return;
-    }
-    if (isFavorite) {
-      _showMessage('Rimosso dai preferiti');
-    } else {
-      _showMessage('Aggiunto ai preferiti');
-    }
   }
 
   Future<void> _onBellPressed(Alert? alert) async {
@@ -107,21 +88,7 @@ class _ProductPageState extends State<ProductPage>
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         actions: [
-          StreamBuilder<bool>(
-            stream: _isFavoriteStream,
-            builder: (context, snapshot) {
-              final isFavorite = snapshot.data ?? false;
-              return IconButton(
-                tooltip: isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti',
-                style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHighest),
-                onPressed: () => _onHeartPressed(isFavorite),
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? scheme.error : scheme.onSurfaceVariant,
-                ),
-              );
-            },
-          ),
+          FavoriteButton(productId: widget.product.id),
           const SizedBox(width: 8),
         ],
         bottom: PreferredSize(

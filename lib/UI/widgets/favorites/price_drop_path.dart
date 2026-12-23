@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/utils/price_format.dart';
+import 'package:komparo/UI/widgets/favorites/price_path_parts.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 
@@ -34,12 +35,6 @@ class PriceDropPath extends StatelessWidget {
 
     final bool hasListPrice = listPrice != null;
 
-    final greyDot = Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(color: scheme.outline, shape: BoxShape.circle),
-    );
-
     final todayDot = Container(
       width: 14,
       height: 14,
@@ -47,20 +42,6 @@ class PriceDropPath extends StatelessWidget {
         color: scheme.surfaceContainerLowest,
         shape: BoxShape.circle,
         border: Border.all(color: scheme.onSurface, width: 4),
-      ),
-    );
-
-    final bell = Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: scheme.secondary,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        Icons.notifications_rounded,
-        size: 16,
-        color: scheme.onSecondary,
       ),
     );
 
@@ -73,9 +54,9 @@ class PriceDropPath extends StatelessWidget {
       child: Column(
         children: [
           if (hasListPrice)
-            _buildPathRow(
-              left: _buildMarker(
-                marker: greyDot,
+            PricePathRow(
+              left: PricePathMarker(
+                marker: const PricePathDot(),
                 lineColor: scheme.outline,
                 showTopLine: false,
                 showBottomLine: true,
@@ -101,14 +82,14 @@ class PriceDropPath extends StatelessWidget {
               ),
             ),
           if (hasListPrice)
-            _buildPathRow(
+            PricePathRow(
               left: Column(
-                children: [Expanded(child: _buildLine(true, scheme.outline))],
+                children: [Expanded(child: PricePathLine(color: scheme.outline))],
               ),
               right: const SizedBox(height: 10),
             ),
-          _buildPathRow(
-            left: _buildMarker(
+          PricePathRow(
+            left: PricePathMarker(
               marker: todayDot,
               lineColor: scheme.outline,
               showTopLine: hasListPrice,
@@ -129,10 +110,10 @@ class PriceDropPath extends StatelessWidget {
               ],
             ),
           ),
-          _buildPathRow(
+          PricePathRow(
             left: Column(
               children: [
-                Expanded(child: _buildLine(true, scheme.outline)),
+                Expanded(child: PricePathLine(color: scheme.outline)),
                 Icon(
                   Icons.keyboard_arrow_down,
                   size: 16,
@@ -178,9 +159,9 @@ class PriceDropPath extends StatelessWidget {
               ],
             ),
           ),
-          _buildPathRow(
-            left: _buildMarker(
-              marker: bell,
+          PricePathRow(
+            left: PricePathMarker(
+              marker: const PricePathBell(),
               lineColor: scheme.outline,
               showTopLine: true,
               showBottomLine: false,
@@ -216,7 +197,7 @@ class PriceDropPath extends StatelessWidget {
             ),
           ),
           if (targetDiscountPercent != null)
-            _buildPathRow(
+            PricePathRow(
               left: const SizedBox(),
               right: Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -234,40 +215,5 @@ class PriceDropPath extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Widget _buildPathRow({required Widget left, required Widget right}) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(width: 28, child: left),
-          const SizedBox(width: 10),
-          Expanded(child: right),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMarker({
-    required Widget marker,
-    required Color lineColor,
-    required bool showTopLine,
-    required bool showBottomLine,
-  }) {
-    return Column(
-      children: [
-        Expanded(child: _buildLine(showTopLine, lineColor)),
-        marker,
-        Expanded(child: _buildLine(showBottomLine, lineColor)),
-      ],
-    );
-  }
-
-  Widget _buildLine(bool visible, Color color) {
-    if (!visible) {
-      return const SizedBox();
-    }
-    return Container(width: 2, color: color);
   }
 }

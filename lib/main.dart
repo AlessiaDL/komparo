@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/UI/app.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -13,7 +14,7 @@ Future<void> main() async {
   final notificationManager = NotificationManager();
   await notificationManager.init();
 
-  runApp(const App());
+  runApp(const ProviderScope(child: App()));
 
 
 }

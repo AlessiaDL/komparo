@@ -8,12 +8,10 @@ import 'package:komparo/UI/widgets/store_label.dart';
 
 class ProductOverlay extends StatelessWidget {
   final Product product;
-  final ValueChanged<bool>? onFavoriteChanged;
 
   const ProductOverlay({
     super.key,
     required this.product,
-    this.onFavoriteChanged,
   });
 
   @override
@@ -55,7 +53,7 @@ class ProductOverlay extends StatelessWidget {
         Positioned(
           top: 8,
           right: 8,
-          child: FavoriteButton(onChanged: onFavoriteChanged),
+          child: FavoriteButton(productId: product.id),
         ),
       ],
     );

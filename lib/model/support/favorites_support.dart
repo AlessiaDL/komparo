@@ -1,8 +1,24 @@
 import 'package:komparo/model/objects/alert.dart';
+import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class FavoritesSupport {
+  static List<Product> favoriteProducts(
+    List<Favorite> favorites,
+    List<Product> products,
+  ) {
+    final result = <Product>[];
+    for (final favorite in favorites) {
+      for (final product in products) {
+        if (product.id == favorite.productId) {
+          result.add(product);
+        }
+      }
+    }
+    return result;
+  }
+
   static List<Product> alertProducts(
     List<Alert> alerts,
     List<Product> products,

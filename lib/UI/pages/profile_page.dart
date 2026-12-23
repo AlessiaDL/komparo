@@ -9,6 +9,8 @@ import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/managers/notification_manager.dart';
 import 'package:komparo/UI/pages/change_email_page.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
+import 'package:komparo/UI/widgets/app_bar_title.dart';
+import 'package:komparo/UI/widgets/theme_selector.dart';
 import 'package:komparo/model/support/avatar_reference.dart';
 import 'package:komparo/model/support/log_in_result.dart';
 
@@ -24,7 +26,6 @@ class _ProfilePageState extends State<ProfilePage> {
   static const _languages = ['English', 'Italiano'];
 
   var _pushNotifications = true;
-  var _darkMode = false;
   var _language = _languages.first;
   final photoUrl=AuthenticationManager().photoUrl;
   Uint8List? _photo;
@@ -190,7 +191,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Impostazioni del profilo')),
+      appBar: AppBar(title: const AppBarTitle(icon: Icons.person_rounded, title: 'Profilo')),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -280,12 +281,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   value: _pushNotifications,
                   onChanged: _toggleNotifications,
                 ),
-                _buildSwitchTile(
-                  context,
-                  icon: Icons.dark_mode_outlined,
-                  title: 'Tema scuro',
-                  value: _darkMode,
-                  onChanged: (v) => setState(() => _darkMode = v),
+                ListTile(
+                  leading: _buildIconBox(context, Icons.dark_mode_outlined),
+                  title: const Text('Tema'),
+                  trailing: const ThemeSelector(),
                 ),
                 _buildSettingTile(
                   context,

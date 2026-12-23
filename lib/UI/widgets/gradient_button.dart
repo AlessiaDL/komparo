@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/theme/komparo_theme.dart';
+import 'package:komparo/UI/aspects/komparo_theme.dart';
 
 class GradientButton extends StatelessWidget {
   final String label;

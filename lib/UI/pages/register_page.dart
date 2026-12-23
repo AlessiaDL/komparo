@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
+import 'package:komparo/UI/widgets/app_bar_title.dart';
 import 'package:komparo/config/links.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/UI/utils/open_link.dart';
@@ -84,7 +85,7 @@ class _RegisterPageState extends State<RegisterPage> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Crea account')),
+      appBar: AppBar(title: const AppBarTitle(icon: Icons.person_add_rounded, title: 'Crea account')),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

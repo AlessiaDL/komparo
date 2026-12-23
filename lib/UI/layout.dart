@@ -36,6 +36,7 @@ class Layout extends StatelessWidget {
             child: TabBar(
               dividerColor: Colors.transparent,
               indicatorColor: Colors.transparent,
+              splashBorderRadius: BorderRadius.circular(40),
               tabs: [
                 Tab(text: localizations.translate('home'), icon: const Icon(Icons.home_rounded)),
                 Tab(text: localizations.translate('favorites'), icon: const Icon(Icons.favorite_rounded)),

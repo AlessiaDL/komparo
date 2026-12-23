@@ -23,7 +23,7 @@ class FavoritesSummaryRow extends StatelessWidget {
             _buildCard(
               number: followedCount,
               label: 'seguiti',
-              backgroundColor: scheme.onPrimary,
+              backgroundColor: scheme.surfaceContainerLowest,
               numberColor: scheme.onSurface,
               labelColor: scheme.onSurfaceVariant,
             ),

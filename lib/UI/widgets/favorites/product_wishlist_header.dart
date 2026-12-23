@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/widgets/bell_icon.dart';
+import 'package:komparo/UI/widgets/product_thumbnail.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class WishlistProductHeader extends StatelessWidget {
@@ -17,14 +18,6 @@ class WishlistProductHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    final placeholder = Center(
-      child: Icon(
-        Icons.image_not_supported_outlined,
-        size: 48,
-        color: scheme.onSurfaceVariant,
-      ),
-    );
-
     return Row(
       children: [
         Padding(
@@ -40,34 +33,11 @@ class WishlistProductHeader extends StatelessWidget {
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                width: 92,
-                height: 92,
-                color: scheme.surfaceContainerHighest,
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: scheme.outline, width: 1.0),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.45),
-                      Colors.white.withValues(alpha: 0.0),
-                    ],
-                    stops: const [0.0, 0.5],
-                  ),
-                ),
-                child: product.imageUrl != null
-                    ? Image.network(
-                        product.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            placeholder,
-                      )
-                    : placeholder,
-              ),
+            child: ProductThumbnail(
+              product: product,
+              size: 92,
+              radius: 18,
+              iconSize: 48,
             ),
           ),
         ),

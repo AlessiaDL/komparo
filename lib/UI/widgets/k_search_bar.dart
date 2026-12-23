@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/pages/product_page.dart';
+import 'package:komparo/UI/pages/search_results_page.dart';
 class KSearchBar extends StatefulWidget {
   final String hintText;
   final List<Product> products;
@@ -15,6 +16,23 @@ class KSearchBar extends StatefulWidget {
 }
 
 class _KSearchBarState extends State<KSearchBar> {
+  final _searchController = SearchController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openResults(String query) {
+    if (query.trim().isEmpty) return;
+    _searchController.closeView(query);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SearchResultsPage(query: query, products: widget.products),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +40,16 @@ class _KSearchBarState extends State<KSearchBar> {
   return Padding(
           padding: const .all(8.0),
           child: SearchAnchor(
+            searchController: _searchController,
+            viewOnSubmitted: _openResults,
             isFullScreen: false,
+            shrinkWrap: true,
+            viewConstraints: const BoxConstraints(maxHeight: 320),
+            viewBuilder: (suggestions) => ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: suggestions.toList(),
+            ),
             builder: (BuildContext context, SearchController controller) {
               final ColorScheme scheme = Theme.of(context).colorScheme;
               return SearchBar(
