@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/auth_provider.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/price_alert/lowest_price_box.dart';
 import 'package:komparo/UI/widgets/price_alert/percent_box.dart';
@@ -12,7 +13,7 @@ import 'package:komparo/UI/widgets/price_alert/target_price_box.dart';
 import 'package:komparo/UI/widgets/price_alert/target_price_slider.dart';
 import 'package:komparo/UI/widgets/price_alert/today_price_box.dart';
 
-class PriceAlertSheet extends StatefulWidget {
+class PriceAlertSheet extends ConsumerStatefulWidget {
   final Product product;
   final bool hasAlert;
   final TextEditingController targetPriceController;
@@ -27,10 +28,10 @@ class PriceAlertSheet extends StatefulWidget {
   });
 
   @override
-  State<PriceAlertSheet> createState() => _PriceAlertSheetState();
+  ConsumerState<PriceAlertSheet> createState() => _PriceAlertSheetState();
 }
 
-class _PriceAlertSheetState extends State<PriceAlertSheet> {
+class _PriceAlertSheetState extends ConsumerState<PriceAlertSheet> {
   late Stream<List<PricePoint>> _historyStream;
   @override
   void initState(){
@@ -62,7 +63,7 @@ class _PriceAlertSheetState extends State<PriceAlertSheet> {
   }
 
   Future<void> _deactivateAlert() async {
-    final userId = AuthenticationManager().currentUser!.uid;
+    final userId = ref.read(userIdProvider)!;
     await DatabaseManager().deleteAlert(userId, widget.product.id);
     if (mounted) {
       Navigator.pop(context);

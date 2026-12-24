@@ -1,83 +1,39 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
-import 'package:komparo/model/managers/notification_manager.dart';
 import 'package:komparo/UI/pages/change_email_page.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
 import 'package:komparo/UI/widgets/app_bar_title.dart';
 import 'package:komparo/UI/widgets/theme_selector.dart';
+import 'package:komparo/model/providers/auth_provider.dart';
+import 'package:komparo/model/providers/avatar_provider.dart';
+import 'package:komparo/model/providers/notifications_provider.dart';
 import 'package:komparo/model/support/avatar_reference.dart';
 import 'package:komparo/model/support/log_in_result.dart';
 
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends ConsumerState<ProfilePage> {
   static const _languages = ['English', 'Italiano'];
 
-  var _pushNotifications = true;
   var _language = _languages.first;
   final photoUrl=AuthenticationManager().photoUrl;
-  Uint8List? _photo;
-  StreamSubscription<AvatarReference?>? _photoSubscription;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadNotifications();
-    _watchPhoto();
-  }
-
-  @override
-  void dispose() {
-    _photoSubscription?.cancel();
-    super.dispose();
-  }
-
-  void _watchPhoto() {
-    _photoSubscription?.cancel();
-    final userId = AuthenticationManager().currentUser?.uid;
-    if (userId == null) return;
-    _photoSubscription = DatabaseManager().avatarReferenceStream(userId).listen(
-      (avatarReference) {
-        setState(() {
-          if (avatarReference == null) {
-            _photo = null;
-          } else {
-            _photo = base64Decode(avatarReference.photo);
-          }
-        });
-      },
-      onError: (e) => debugPrint('Errore lettura foto: $e'),
-    );
-  }
-
-  Future<void> _loadNotifications() async {
-    final enabled = await NotificationManager().isEnabled();
-    if (!mounted) return;
-    setState(() => _pushNotifications = enabled);
-  }
-
-  void _toggleNotifications(bool enabled) {
-    setState(() => _pushNotifications = enabled);
-    NotificationManager().setEnabled(enabled);
-  }
 
   Future<void> _connectGoogle() async {
     final result = await AuthenticationManager().connectGoogle();
     if (!mounted) return;
     setState(() {});
-    _watchPhoto();
     if (result != LogInResult.logged) {
       _showDemo(context, logInResultMessage(context, result));
     }
@@ -106,7 +62,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
-    final userId = AuthenticationManager().currentUser?.uid;
+    final userId = ref.read(userIdProvider);
     if (userId == null) return;
     try {
       final image = await ImagePicker().pickImage(
@@ -180,12 +136,14 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final email = AuthenticationManager().email;
+    final username = ref.watch(usernameProvider);
+    final email = ref.watch(userEmailProvider);
+    final photo = ref.watch(avatarPhotoProvider);
     final googleConnected = AuthenticationManager().isGoogleConnected;
 
     ImageProvider? avatar;
-    if (_photo != null) {
-      avatar = MemoryImage(_photo!);
+    if (photo != null) {
+      avatar = MemoryImage(photo);
     } else if (photoUrl != null) {
       avatar = NetworkImage(photoUrl!);
     }
@@ -233,7 +191,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   Column(
                     children: [
                       Text(
-                        AuthenticationManager().username,
+                        username,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -254,12 +212,11 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             Divider(color: scheme.outline),
-            if(AuthenticationManager().email != null)
+            if (email != null)
             _buildSection(
               context,
               title: 'Informazioni personali',
               children: [
-                if(AuthenticationManager().email != null)
                 _buildSettingTile(
                   context,
                   icon: Icons.email_outlined,
@@ -278,8 +235,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   context,
                   icon: Icons.notifications_outlined,
                   title: 'Notifiche push',
-                  value: _pushNotifications,
-                  onChanged: _toggleNotifications,
+                  value: ref.watch(notificationsEnabledProvider),
+                  onChanged: (enabled) =>
+                      ref.read(notificationsEnabledProvider.notifier).setEnabled(enabled),
                 ),
                 ListTile(
                   leading: _buildIconBox(context, Icons.dark_mode_outlined),

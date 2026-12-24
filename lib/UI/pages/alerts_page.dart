@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_confetti/flutter_confetti.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/UI/widgets/alert_reached_card.dart';
 import 'package:komparo/UI/widgets/app_bar_title.dart';
 import 'package:komparo/UI/widgets/favorites/favorites_summary_row.dart';
 import 'package:komparo/UI/widgets/favorites/product_wishlist_card.dart';
-import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/auth_provider.dart';
+import 'package:komparo/model/providers/products_provider.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 
-class AlertsPage extends StatefulWidget {
+class AlertsPage extends ConsumerStatefulWidget {
   const AlertsPage({super.key});
 
   @override
-  State<AlertsPage> createState() => _AlertsPageState();
+  ConsumerState<AlertsPage> createState() => _AlertsPageState();
 }
 
-class _AlertsPageState extends State<AlertsPage> {
+class _AlertsPageState extends ConsumerState<AlertsPage> {
   String? _selectedProductId;
   bool _coriandoliLanciati = false;
 
@@ -46,7 +48,8 @@ class _AlertsPageState extends State<AlertsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final userId = AuthenticationManager().currentUser?.uid;
+    final userId = ref.watch(userIdProvider);
+    final productsState = ref.watch(productsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -58,29 +61,20 @@ class _AlertsPageState extends State<AlertsPage> {
               stream: DatabaseManager().watchAlerts(userId),
               builder: (context, alertsSnapshot) {
                 final alerts = alertsSnapshot.data ?? [];
-                return StreamBuilder<List<Product>>(
-                  stream: DatabaseManager().watchProducts(),
-                  builder: (context, productsSnapshot) {
-                    final products = productsSnapshot.data ?? [];
-                    final items = FavoritesSupport.alertProducts(
-                      alerts,
-                      products,
-                    );
-                    final belowTargetCount = FavoritesSupport.countBelowTarget(
-                      alerts,
-                      products,
-                    );
-                    return _buildList(
-                      userId,
-                      alerts,
-                      items,
-                      belowTargetCount,
-                    );
-                  },
-                );
+                return switch (productsState) {
+                  AsyncData(value: final products) => _buildContent(userId, alerts, products),
+                  AsyncError() => const Center(child: Text('Impossibile caricare i prodotti')),
+                  _ => const Center(child: CircularProgressIndicator()),
+                };
               },
             ),
     );
+  }
+
+  Widget _buildContent(String userId, List<Alert> alerts, List<Product> products) {
+    final items = FavoritesSupport.alertProducts(alerts, products);
+    final belowTargetCount = FavoritesSupport.countBelowTarget(alerts, products);
+    return _buildList(userId, alerts, items, belowTargetCount);
   }
 
   Alert _alertOf(List<Alert> alerts, Product product) {

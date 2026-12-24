@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/model/managers/database_manager.dart';
+import 'package:komparo/model/providers/auth_provider.dart';
 
-class FavoriteButton extends StatefulWidget {
+class FavoriteButton extends ConsumerStatefulWidget {
   final String productId;
 
   const FavoriteButton({super.key, required this.productId});
 
   @override
-  State<FavoriteButton> createState() => _FavoriteButtonState();
+  ConsumerState<FavoriteButton> createState() => _FavoriteButtonState();
 }
 
-class _FavoriteButtonState extends State<FavoriteButton> {
-  late String _userId;
+class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
   late Stream<bool> _isFavoriteStream;
 
   @override
   void initState() {
     super.initState();
-    _userId = AuthenticationManager().currentUser!.uid;
-    _isFavoriteStream = DatabaseManager().watchIsFavorite(_userId, widget.productId);
+    final userId = ref.read(userIdProvider)!;
+    _isFavoriteStream = DatabaseManager().watchIsFavorite(userId, widget.productId);
   }
 
   void _showMessage(String message) {
@@ -29,7 +29,8 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 
   Future<void> _onHeartPressed(bool isFavorite) async {
-    await DatabaseManager().toggleFavorite(_userId, widget.productId, isFavorite);
+    final userId = ref.read(userIdProvider)!;
+    await DatabaseManager().toggleFavorite(userId,widget.productId, isFavorite);
     if (!mounted) {
       return;
     }

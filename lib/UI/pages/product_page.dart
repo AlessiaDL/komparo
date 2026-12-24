@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/model/managers/authentication_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/auth_provider.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/best_offer_bar.dart';
@@ -14,29 +15,28 @@ import 'package:komparo/UI/widgets/product_tabs/product_similar_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_stores_tab.dart';
 import 'package:komparo/UI/widgets/product_tabs/product_tab_bar.dart';
 
-class ProductPage extends StatefulWidget {
+class ProductPage extends ConsumerStatefulWidget {
   final Product product;
 
   const ProductPage({super.key, required this.product});
 
   @override
-  State<ProductPage> createState() => _ProductPageState();
+  ConsumerState<ProductPage> createState() => _ProductPageState();
 }
 
-class _ProductPageState extends State<ProductPage>
+class _ProductPageState extends ConsumerState<ProductPage>
     with SingleTickerProviderStateMixin {
   late TabController _controller;
   final _targetPriceController = TextEditingController();
   final _targetPriceFocus = FocusNode();
-  late String _userId;
   late Stream<Alert?> _alertStream;
 
   @override
   void initState() {
     super.initState();
     _controller = TabController(length: 4, vsync: this);
-    _userId = AuthenticationManager().currentUser!.uid;
-    _alertStream = DatabaseManager().watchAlert(_userId, widget.product.id);
+    final userId = ref.read(userIdProvider)!;
+    _alertStream = DatabaseManager().watchAlert(userId, widget.product.id);
   }
 
   @override
@@ -48,6 +48,7 @@ class _ProductPageState extends State<ProductPage>
   }
 
   Future<void> _onBellPressed(Alert? alert) async {
+    final userId = ref.read(userIdProvider)!;
     if (alert != null) {
       _targetPriceController.text = alert.targetPrice.toPriceText();
     }
@@ -62,7 +63,7 @@ class _ProductPageState extends State<ProductPage>
       ),
     );
     if (targetPrice != null) {
-      await DatabaseManager().setAlert(_userId, widget.product.id, targetPrice);
+      await DatabaseManager().setAlert(userId,widget.product.id, targetPrice);
     }
   }
 
@@ -105,11 +106,14 @@ class _ProductPageState extends State<ProductPage>
           ProductSimilarTab(product: widget.product),
         ],
       ),
-      bottomNavigationBar: BestOfferBar(
-        product: widget.product,
-        onPressed: widget.product.bestOffer == null
-            ? null
-            : () => openLink(context, widget.product.bestOffer!.url),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: BestOfferBar(
+          product: widget.product,
+          onPressed: widget.product.bestOffer == null
+              ? null
+              : () => openLink(context, widget.product.bestOffer!.url),
+        ),
       ),
       floatingActionButton: StreamBuilder<Alert?>(
         stream: _alertStream,
