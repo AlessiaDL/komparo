@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/widgets/bell_icon.dart';
 import 'package:komparo/UI/widgets/product_thumbnail.dart';
+import 'package:komparo/UI/widgets/store_logo.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class WishlistProductHeader extends StatelessWidget {
@@ -43,7 +44,7 @@ class WishlistProductHeader extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(right: 4),
+            padding: const EdgeInsets.fromLTRB(0, 16, 4, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -75,15 +76,16 @@ class WishlistProductHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                if (product.bestOffer != null)
+                if (product.bestOffer != null) ...[
                   Text(
-                    'Miglior prezzo da ${product.bestOffer!.store.displayName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    'Miglior prezzo da',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  StoreLogo(store: product.bestOffer!.store),
+                ],
               ],
             ),
           ),

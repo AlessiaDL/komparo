@@ -5,6 +5,7 @@ import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/bell_icon.dart';
 import 'package:komparo/UI/widgets/favorites/price_path_parts.dart';
 import 'package:komparo/UI/widgets/product_thumbnail.dart';
+import 'package:komparo/UI/widgets/store_logo.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
 
@@ -106,10 +107,14 @@ class AlertReachedCard extends StatelessWidget {
         ProductThumbnail(product: product, size: 52, radius: 14, iconSize: 26),
         const SizedBox(width: 12),
         Expanded(
-          child: _buildTexts(
-            context,
-            product.title,
-            'miglior prezzo da $_storeName',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTexts(context, product.title, 'miglior prezzo da'),
+              const SizedBox(height: 4),
+              if (product.bestOffer != null)
+                StoreLogo(store: product.bestOffer!.store),
+            ],
           ),
         ),
       ],

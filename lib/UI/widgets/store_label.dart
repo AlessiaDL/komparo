@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:komparo/UI/widgets/store_logo.dart';
 import 'package:komparo/model/objects/enumerations/store.dart';
 
 class StoreLabel extends StatelessWidget {
@@ -8,27 +11,23 @@ class StoreLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white24,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white38),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.storefront_rounded, size: 14, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(
-            store.displayName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
           ),
-        ],
+          child: StoreLogo(
+            store: store,
+            size: 28,
+            textColor: const Color(0xFF1C1B1F),
+          ),
+        ),
       ),
     );
   }

@@ -9,9 +9,7 @@ class ProductInfo extends StatelessWidget {
 
   const ProductInfo({super.key, required this.product, this.trailing});
 
-  static const _textShadows = [
-    Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 1)),
-  ];
+  static const _textColor = Color(0xFF1C1B1F);
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +20,10 @@ class ProductInfo extends StatelessWidget {
         Text(
           product.brand.toUpperCase(),
           style: const TextStyle(
-            color: Colors.white70,
+            color: Colors.black54,
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.5,
-            shadows: _textShadows,
           ),
         ),
         const SizedBox(height: 2),
@@ -36,11 +33,10 @@ class ProductInfo extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: Colors.white,
+            color: _textColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
             height: 1.2,
-            shadows: _textShadows,
           ),
         ),
         const SizedBox(height: 4),
@@ -53,13 +49,12 @@ class ProductInfo extends StatelessWidget {
                 Text(
                   product.effectiveRefPrice!.toEuro(),
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: Colors.black54,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     decoration: TextDecoration.lineThrough,
-                    decorationColor: Colors.white70,
+                    decorationColor: Colors.black54,
                     decorationThickness: 2,
-                    shadows: _textShadows,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -80,12 +75,11 @@ class ProductInfo extends StatelessWidget {
                       child: Text(
                         product.bestPrice!.toEuro(),
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: _textColor,
                           fontSize: 40,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
                           height: 1.1,
-                          shadows: _textShadows,
                         ),
                       ),
                     ),

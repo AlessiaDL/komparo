@@ -3,6 +3,7 @@ import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/favorite_button.dart';
+import 'package:komparo/UI/widgets/store_logo.dart';
 
 class ProductGridCard extends StatelessWidget {
   final Product product;
@@ -91,13 +92,22 @@ class ProductGridCard extends StatelessWidget {
                     ),
                   ),
                   if (product.bestOffer != null)
-                    Text(
-                      'da ${product.bestOffer!.store.displayName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'da',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: StoreLogo(
+                            store: product.bestOffer!.store,
+                            size: 22,
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),

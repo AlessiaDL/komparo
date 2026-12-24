@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/gradient_button.dart';
+import 'package:komparo/UI/widgets/store_logo.dart';
 
 class BestOfferBar extends StatelessWidget {
   final Product product;
@@ -40,14 +41,8 @@ class BestOfferBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  product.bestOffer?.store.displayName ?? '',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                if (product.bestOffer != null)
+                  StoreLogo(store: product.bestOffer!.store),
               ],
             ),
           ),

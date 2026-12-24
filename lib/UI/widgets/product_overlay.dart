@@ -18,31 +18,27 @@ class ProductOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        if (product.imageUrl != null)
-          Positioned.fill(
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment(0, 0.7),
-                colors: [Colors.transparent, Colors.black],
-                stops: [0.1, 0.8],
-              ).createShader(rect),
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(
-                  sigmaX: 12,
-                  sigmaY: 12,
-                  tileMode: TileMode.clamp,
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.black.withValues(alpha: 0.08),
+                  ),
                 ),
-                child: Image.network(product.imageUrl!, fit: BoxFit.cover),
+                child: ProductInfo(product: product),
               ),
             ),
           ),
-        Positioned(
-          left: 20,
-          right: 16,
-          bottom: 16,
-          child: ProductInfo(product: product),
         ),
         if (product.bestOffer != null)
           Positioned(
