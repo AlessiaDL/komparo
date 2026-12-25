@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/UI/widgets/product_overlay.dart';
+import 'package:komparo/UI/widgets/carousel/product_overlay.dart';
 
-class ProductCard extends StatelessWidget {
+class CarouselCard extends StatelessWidget {
   final Product product;
-  const ProductCard({super.key, required this.product});
+  const CarouselCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {

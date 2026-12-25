@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/support/log_in_result_message.dart';
-import 'package:komparo/UI/widgets/app_bar_title.dart';
+import 'package:komparo/UI/widgets/common/app_bar_title.dart';
 import 'package:komparo/config/links.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/UI/utils/open_link.dart';

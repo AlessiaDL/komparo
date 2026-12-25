@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/store_logo.dart';
+import 'package:komparo/UI/widgets/common/store_logo.dart';
 import 'package:komparo/model/objects/enumerations/store.dart';
 
 class StoreLabel extends StatelessWidget {

@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/UI/widgets/favorite_button.dart';
-import 'package:komparo/UI/widgets/product_info.dart';
-import 'package:komparo/UI/widgets/store_label.dart';
+import 'package:komparo/UI/widgets/carousel/product_info.dart';
+import 'package:komparo/UI/widgets/carousel/store_label.dart';
+import 'package:komparo/UI/widgets/products/favorite_button.dart';
 
 class ProductOverlay extends StatelessWidget {
   final Product product;

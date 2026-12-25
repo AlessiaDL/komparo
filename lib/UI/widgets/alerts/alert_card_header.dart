@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/bell_icon.dart';
-import 'package:komparo/UI/widgets/product_thumbnail.dart';
-import 'package:komparo/UI/widgets/store_logo.dart';
+import 'package:komparo/UI/widgets/alerts/bell_icon.dart';
+import 'package:komparo/UI/widgets/common/store_logo.dart';
+import 'package:komparo/UI/widgets/products/product_thumbnail.dart';
 import 'package:komparo/model/objects/product.dart';
 
-class WishlistProductHeader extends StatelessWidget {
+class AlertCardHeader extends StatelessWidget {
   final Product product;
   final VoidCallback? onRemove;
 
-  const WishlistProductHeader({
+  const AlertCardHeader({
     super.key,
     required this.product,
     this.onRemove,

@@ -22,22 +22,19 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
     _isFavoriteStream = DatabaseManager().watchIsFavorite(userId, widget.productId);
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(ScaffoldMessengerState messenger, String message) {
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _onHeartPressed(bool isFavorite) async {
+    final messenger = ScaffoldMessenger.of(context);
     final userId = ref.read(userIdProvider)!;
     await DatabaseManager().toggleFavorite(userId,widget.productId, isFavorite);
-    if (!mounted) {
-      return;
-    }
     if (isFavorite) {
-      _showMessage('Rimosso dai preferiti');
+      _showMessage(messenger, 'Rimosso dai preferiti');
     } else {
-      _showMessage('Aggiunto ai preferiti');
+      _showMessage(messenger, 'Aggiunto ai preferiti');
     }
   }
 

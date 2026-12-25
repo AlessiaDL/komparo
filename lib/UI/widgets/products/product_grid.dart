@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/UI/widgets/product_grid_card.dart';
+import 'package:komparo/UI/widgets/products/product_grid_card.dart';
 
 class ProductGrid extends StatelessWidget {
   final List<Product> products;
@@ -32,7 +32,7 @@ class ProductGrid extends StatelessWidget {
       childAspectRatio: 0.68,
       children: [
         for (final product in products)
-          ProductGridCard(product: product),
+          ProductGridCard(key: ValueKey(product.id), product: product),
       ],
     );
   }

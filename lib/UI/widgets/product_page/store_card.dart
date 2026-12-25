@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:komparo/UI/aspects/komparo_theme.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/discount_badge.dart';
+import 'package:komparo/UI/widgets/common/discount_badge.dart';
 import 'package:komparo/model/objects/offer.dart';
 import 'package:komparo/model/objects/product.dart';
 

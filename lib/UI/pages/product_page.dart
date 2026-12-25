@@ -6,14 +6,14 @@ import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/providers/auth_provider.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/best_offer_bar.dart';
-import 'package:komparo/UI/widgets/favorite_button.dart';
 import 'package:komparo/UI/widgets/price_alert/price_alert_sheet.dart';
-import 'package:komparo/UI/widgets/product_tabs/product_overview_tab.dart';
-import 'package:komparo/UI/widgets/product_tabs/product_price_trend_tab.dart';
-import 'package:komparo/UI/widgets/product_tabs/product_similar_tab.dart';
-import 'package:komparo/UI/widgets/product_tabs/product_stores_tab.dart';
-import 'package:komparo/UI/widgets/product_tabs/product_tab_bar.dart';
+import 'package:komparo/UI/widgets/product_page/best_offer_bar.dart';
+import 'package:komparo/UI/widgets/product_page/product_overview_tab.dart';
+import 'package:komparo/UI/widgets/product_page/product_price_trend_tab.dart';
+import 'package:komparo/UI/widgets/product_page/product_similar_tab.dart';
+import 'package:komparo/UI/widgets/product_page/product_stores_tab.dart';
+import 'package:komparo/UI/widgets/product_page/product_tab_bar.dart';
+import 'package:komparo/UI/widgets/products/favorite_button.dart';
 
 class ProductPage extends ConsumerStatefulWidget {
   final Product product;

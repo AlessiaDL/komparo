@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_confetti/flutter_confetti.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:komparo/UI/widgets/alert_reached_card.dart';
-import 'package:komparo/UI/widgets/app_bar_title.dart';
-import 'package:komparo/UI/widgets/favorites/favorites_summary_row.dart';
-import 'package:komparo/UI/widgets/favorites/product_wishlist_card.dart';
+import 'package:komparo/UI/widgets/alerts/alert_card.dart';
+import 'package:komparo/UI/widgets/alerts/alert_reached_card.dart';
+import 'package:komparo/UI/widgets/alerts/alerts_summary_row.dart';
+import 'package:komparo/UI/widgets/common/app_bar_title.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
@@ -105,7 +105,7 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
     List<Product> items,
     int belowTargetCount,
   ) {
-    final summary = FavoritesSummaryRow(
+    final summary = AlertsSummaryRow(
       followedCount: items.length,
       belowTargetCount: belowTargetCount,
     );
@@ -143,7 +143,7 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
                   alert: alert,
                   onRemove: () => DatabaseManager().deleteAlert(userId, item.id),
                 )
-              : ProductWishlistCard(
+              : AlertCard(
                   product: item,
                   targetPrice: alert.targetPrice,
                   selected: item.id == _selectedProductId,

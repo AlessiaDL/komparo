@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/gradient_button.dart';
-import 'package:komparo/UI/widgets/store_logo.dart';
+import 'package:komparo/UI/widgets/common/gradient_button.dart';
+import 'package:komparo/UI/widgets/common/store_logo.dart';
 
 class BestOfferBar extends StatelessWidget {
   final Product product;

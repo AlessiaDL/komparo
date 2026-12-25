@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/category_filter_bar.dart';
-import 'package:komparo/UI/widgets/product_list_card.dart';
+import 'package:komparo/UI/widgets/common/category_filter_bar.dart';
+import 'package:komparo/UI/widgets/products/product_list_card.dart';
 import 'package:komparo/model/objects/enumerations/category.dart';
 import 'package:komparo/model/objects/enumerations/product_sort.dart';
 import 'package:komparo/model/objects/product.dart';

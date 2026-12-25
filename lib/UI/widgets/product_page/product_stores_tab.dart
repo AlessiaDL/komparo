@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/store_card.dart';
+import 'package:komparo/UI/widgets/product_page/store_card.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class ProductStoresTab extends StatelessWidget {

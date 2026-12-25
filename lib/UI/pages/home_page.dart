@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/UI/aspects/komparo_theme.dart';
-import 'package:komparo/UI/widgets/k_search_bar.dart';
-import 'package:komparo/UI/widgets/fade_carousel.dart';
-import 'package:komparo/UI/widgets/category_filter_bar.dart';
-import 'package:komparo/UI/widgets/product_grid.dart';
+import 'package:komparo/UI/widgets/common/k_search_bar.dart';
+import 'package:komparo/UI/widgets/carousel/fade_carousel.dart';
+import 'package:komparo/UI/widgets/common/category_filter_bar.dart';
+import 'package:komparo/UI/widgets/products/product_grid.dart';
 import 'package:komparo/UI/pages/all_products_page.dart';
 import 'package:komparo/model/managers/authentication_manager.dart';
 import 'package:komparo/model/objects/enumerations/category.dart';

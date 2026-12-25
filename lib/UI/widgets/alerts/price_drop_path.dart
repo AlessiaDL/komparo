@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/favorites/price_path_parts.dart';
+import 'package:komparo/UI/widgets/alerts/price_path_parts.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 

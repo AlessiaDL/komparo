@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class FavoritesSummaryRow extends StatelessWidget {
+class AlertsSummaryRow extends StatelessWidget {
   final int followedCount;
   final int belowTargetCount;
 
-  const FavoritesSummaryRow({
+  const AlertsSummaryRow({
     super.key,
     required this.followedCount,
     required this.belowTargetCount,

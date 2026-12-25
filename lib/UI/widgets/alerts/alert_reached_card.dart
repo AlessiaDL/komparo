@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/bell_icon.dart';
-import 'package:komparo/UI/widgets/favorites/price_path_parts.dart';
-import 'package:komparo/UI/widgets/product_thumbnail.dart';
-import 'package:komparo/UI/widgets/store_logo.dart';
+import 'package:komparo/UI/widgets/alerts/bell_icon.dart';
+import 'package:komparo/UI/widgets/alerts/price_path_parts.dart';
+import 'package:komparo/UI/widgets/common/store_logo.dart';
+import 'package:komparo/UI/widgets/products/product_thumbnail.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
 

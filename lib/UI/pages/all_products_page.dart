@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:komparo/UI/widgets/app_bar_title.dart';
-import 'package:komparo/UI/widgets/category_filter_bar.dart';
-import 'package:komparo/UI/widgets/product_grid.dart';
+import 'package:komparo/UI/widgets/common/app_bar_title.dart';
+import 'package:komparo/UI/widgets/common/category_filter_bar.dart';
+import 'package:komparo/UI/widgets/products/product_grid.dart';
 import 'package:komparo/model/objects/enumerations/category.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/model/providers/products_provider.dart';

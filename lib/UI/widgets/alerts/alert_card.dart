@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/gradient_button.dart';
-import 'package:komparo/UI/widgets/favorites/price_drop_path.dart';
-import 'package:komparo/UI/widgets/favorites/product_wishlist_header.dart';
+import 'package:komparo/UI/widgets/alerts/alert_card_header.dart';
+import 'package:komparo/UI/widgets/alerts/price_drop_path.dart';
+import 'package:komparo/UI/widgets/common/gradient_button.dart';
 import 'package:komparo/model/objects/product.dart';
 
-class ProductWishlistCard extends StatelessWidget {
+class AlertCard extends StatelessWidget {
   final Product product;
   final double? targetPrice;
   final bool selected;
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
 
-  const ProductWishlistCard({
+  const AlertCard({
     super.key,
     required this.product,
     this.targetPrice,
@@ -41,7 +41,7 @@ class ProductWishlistCard extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            WishlistProductHeader(product: product, onRemove: onRemove),
+            AlertCardHeader(product: product, onRemove: onRemove),
             if (targetPrice != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

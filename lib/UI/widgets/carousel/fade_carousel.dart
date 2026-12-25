@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/pages/product_page.dart';
-import 'package:komparo/UI/widgets/fade_scale_item.dart';
-import 'package:komparo/UI/widgets/product_card.dart';
+import 'package:komparo/UI/widgets/carousel/carousel_card.dart';
+import 'package:komparo/UI/widgets/carousel/fade_scale_item.dart';
 
 class FadeCarousel extends StatefulWidget{
   final List<Product> products;
@@ -83,7 +83,7 @@ class _FadePageCarouselState extends State<FadeCarousel> {
               context,
               MaterialPageRoute(builder: (context) => ProductPage(product: widget.products[index])),
             ),
-            child: ProductCard(product: widget.products[index]),
+            child: CarouselCard(product: widget.products[index]),
           ),
         );
       },

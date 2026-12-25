@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:komparo/model/objects/product.dart';
 import 'package:komparo/UI/pages/product_page.dart';
 import 'package:komparo/UI/utils/price_format.dart';
-import 'package:komparo/UI/widgets/favorite_button.dart';
-import 'package:komparo/UI/widgets/store_logo.dart';
+import 'package:komparo/UI/widgets/common/store_logo.dart';
+import 'package:komparo/UI/widgets/products/favorite_button.dart';
 
 class ProductGridCard extends StatelessWidget {
   final Product product;

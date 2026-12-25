@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:komparo/UI/widgets/best_offer_card.dart';
-import 'package:komparo/UI/widgets/product_tabs/image_container.dart';
+import 'package:komparo/UI/widgets/product_page/best_offer_card.dart';
+import 'package:komparo/UI/widgets/product_page/image_container.dart';
 import 'package:komparo/model/objects/product.dart';
 
 class ProductOverviewTab extends StatelessWidget {
