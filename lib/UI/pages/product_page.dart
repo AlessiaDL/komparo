@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/alerts_provider.dart';
 import 'package:komparo/model/providers/auth_provider.dart';
+import 'package:komparo/model/providers/products_provider.dart';
 import 'package:komparo/UI/utils/open_link.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/price_alert/price_alert_sheet.dart';
@@ -16,9 +18,9 @@ import 'package:komparo/UI/widgets/product_page/product_tab_bar.dart';
 import 'package:komparo/UI/widgets/products/favorite_button.dart';
 
 class ProductPage extends ConsumerStatefulWidget {
-  final Product product;
+  final String productId;
 
-  const ProductPage({super.key, required this.product});
+  const ProductPage({super.key, required this.productId});
 
   @override
   ConsumerState<ProductPage> createState() => _ProductPageState();
@@ -29,14 +31,11 @@ class _ProductPageState extends ConsumerState<ProductPage>
   late TabController _controller;
   final _targetPriceController = TextEditingController();
   final _targetPriceFocus = FocusNode();
-  late Stream<Alert?> _alertStream;
 
   @override
   void initState() {
     super.initState();
     _controller = TabController(length: 4, vsync: this);
-    final userId = ref.read(userIdProvider)!;
-    _alertStream = DatabaseManager().watchAlert(userId, widget.product.id);
   }
 
   @override
@@ -47,7 +46,7 @@ class _ProductPageState extends ConsumerState<ProductPage>
     super.dispose();
   }
 
-  Future<void> _onBellPressed(Alert? alert) async {
+  Future<void> _onBellPressed(Product product, Alert? alert) async {
     final userId = ref.read(userIdProvider)!;
     if (alert != null) {
       _targetPriceController.text = alert.targetPrice.toPriceText();
@@ -56,14 +55,13 @@ class _ProductPageState extends ConsumerState<ProductPage>
       context: context,
       isScrollControlled: true,
       builder: (ctx) => PriceAlertSheet(
-        product: widget.product,
-        hasAlert: alert != null,
+        product: product,
         targetPriceController: _targetPriceController,
         targetPriceFocus: _targetPriceFocus,
       ),
     );
     if (targetPrice != null) {
-      await DatabaseManager().setAlert(userId,widget.product.id, targetPrice);
+      await DatabaseManager().setAlert(userId, product.id, targetPrice);
     }
   }
 
@@ -71,6 +69,15 @@ class _ProductPageState extends ConsumerState<ProductPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final product = ref.watch(productProvider(widget.productId));
+    final alert = ref.watch(alertProvider(widget.productId));
+
+    if (product == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Prodotto non più disponibile')),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -85,11 +92,11 @@ class _ProductPageState extends ConsumerState<ProductPage>
           ),
         ),
         title: Text(
-          widget.product.title,
+          product.title,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         actions: [
-          FavoriteButton(productId: widget.product.id),
+          FavoriteButton(productId: product.id),
           const SizedBox(width: 8),
         ],
         bottom: PreferredSize(
@@ -100,47 +107,40 @@ class _ProductPageState extends ConsumerState<ProductPage>
       body: TabBarView(
         controller: _controller,
         children: [
-          ProductOverviewTab(product: widget.product),
-          ProductStoresTab(product: widget.product),
-          ProductPriceTrendTab(product: widget.product),
-          ProductSimilarTab(product: widget.product),
+          ProductOverviewTab(product: product),
+          ProductStoresTab(product: product),
+          ProductPriceTrendTab(product: product),
+          ProductSimilarTab(product: product),
         ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: BestOfferBar(
-          product: widget.product,
-          onPressed: widget.product.bestOffer == null
+          product: product,
+          onPressed: product.bestOffer == null
               ? null
-              : () => openLink(context, widget.product.bestOffer!.url),
+              : () => openLink(context, product.bestOffer!.url),
         ),
       ),
-      floatingActionButton: StreamBuilder<Alert?>(
-        stream: _alertStream,
-        builder: (context, snapshot) {
-          final alert = snapshot.data;
-          if (alert == null) {
-            return FloatingActionButton(
+      floatingActionButton: alert == null
+          ? FloatingActionButton(
               tooltip: 'Attiva avviso prezzo',
               shape: const CircleBorder(),
               backgroundColor: scheme.surfaceContainerLowest,
-              onPressed: () => _onBellPressed(null),
+              onPressed: () => _onBellPressed(product, null),
               child: Icon(
                 Icons.notifications_none,
                 color: scheme.onSurfaceVariant,
               ),
-            );
-          }
-          return FloatingActionButton.extended(
-            tooltip: 'Modifica avviso prezzo',
-            backgroundColor: scheme.surfaceContainerLowest,
-            foregroundColor: scheme.primary,
-            onPressed: () => _onBellPressed(alert),
-            icon: const Icon(Icons.notifications_active),
-            label: Text(alert.targetPrice.toEuro()),
-          );
-        },
-      ),
+            )
+          : FloatingActionButton.extended(
+              tooltip: 'Modifica avviso prezzo',
+              backgroundColor: scheme.surfaceContainerLowest,
+              foregroundColor: scheme.primary,
+              onPressed: () => _onBellPressed(product, alert),
+              icon: const Icon(Icons.notifications_active),
+              label: Text(alert.targetPrice.toEuro()),
+            ),
     );
   }
 }

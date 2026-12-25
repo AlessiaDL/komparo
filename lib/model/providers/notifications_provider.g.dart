@@ -13,7 +13,7 @@ part of 'notifications_provider.dart';
 final notificationsEnabledProvider = NotificationsEnabledProvider._();
 
 final class NotificationsEnabledProvider
-    extends $NotifierProvider<NotificationsEnabled, bool> {
+    extends $AsyncNotifierProvider<NotificationsEnabled, bool> {
   NotificationsEnabledProvider._()
     : super(
         from: null,
@@ -31,30 +31,22 @@ final class NotificationsEnabledProvider
   @$internal
   @override
   NotificationsEnabled create() => NotificationsEnabled();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
-  }
 }
 
 String _$notificationsEnabledHash() =>
-    r'95ecf01d407f7d3c4e8bbccaf12433360f630914';
+    r'9efa6be10b25ef50a0fd0ab8014721916572d76f';
 
-abstract class _$NotificationsEnabled extends $Notifier<bool> {
-  bool build();
+abstract class _$NotificationsEnabled extends $AsyncNotifier<bool> {
+  FutureOr<bool> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
+    final ref = this.ref as $Ref<AsyncValue<bool>, bool>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
+              AnyNotifier<AsyncValue<bool>, bool>,
+              AsyncValue<bool>,
               Object?,
               Object?
             >;

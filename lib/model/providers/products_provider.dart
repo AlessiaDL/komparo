@@ -8,3 +8,12 @@ part 'products_provider.g.dart';
 Stream<List<Product>> products(Ref ref) {
   return DatabaseManager().watchProducts();
 }
+
+@riverpod
+Product? product(Ref ref, String id) {
+  final products = ref.watch(productsProvider).value ?? [];
+  for (final product in products) {
+    if (product.id == id) return product;
+  }
+  return null;
+}

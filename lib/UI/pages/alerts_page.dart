@@ -8,9 +8,10 @@ import 'package:komparo/UI/widgets/common/app_bar_title.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/alerts_provider.dart';
 import 'package:komparo/model/providers/auth_provider.dart';
 import 'package:komparo/model/providers/products_provider.dart';
-import 'package:komparo/model/support/favorites_support.dart';
+import 'package:komparo/model/support/alerts_support.dart';
 
 class AlertsPage extends ConsumerStatefulWidget {
   const AlertsPage({super.key});
@@ -46,51 +47,56 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
     });
   }
 
+  void _removeAlert(String productId) {
+    final userId = ref.read(userIdProvider)!;
+    DatabaseManager().deleteAlert(userId, productId);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final userId = ref.watch(userIdProvider);
+    final alertsState = ref.watch(alertsProvider);
     final productsState = ref.watch(productsProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const AppBarTitle(icon: Icons.notifications_rounded, title: 'Avvisi'),
       ),
-      body: userId == null
-          ? const Center(child: Text('Your wishlist is empty'))
-          : StreamBuilder<List<Alert>>(
-              stream: DatabaseManager().watchAlerts(userId),
-              builder: (context, alertsSnapshot) {
-                final alerts = alertsSnapshot.data ?? [];
-                return switch (productsState) {
-                  AsyncData(value: final products) => _buildContent(userId, alerts, products),
-                  AsyncError() => const Center(child: Text('Impossibile caricare i prodotti')),
-                  _ => const Center(child: CircularProgressIndicator()),
-                };
-              },
-            ),
+      body: _buildBody(alertsState, productsState),
     );
   }
 
-  Widget _buildContent(String userId, List<Alert> alerts, List<Product> products) {
-    final items = FavoritesSupport.alertProducts(alerts, products);
-    final belowTargetCount = FavoritesSupport.countBelowTarget(alerts, products);
-    return _buildList(userId, alerts, items, belowTargetCount);
+  Widget _buildBody(
+    AsyncValue<List<Alert>> alertsState,
+    AsyncValue<List<Product>> productsState,
+  ) {
+    if (alertsState.hasError || productsState.hasError) {
+      return const Center(child: Text('Impossibile caricare gli avvisi'));
+    }
+
+    final alerts = alertsState.value;
+    final products = productsState.value;
+    if (alerts == null || products == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return _buildContent(alerts, products);
+  }
+
+  Widget _buildContent(List<Alert> alerts, List<Product> products) {
+    final items = AlertsSupport.alertProducts(alerts, products);
+    final belowTargetCount = AlertsSupport.countBelowTarget(alerts, products);
+    return _buildList(alerts, items, belowTargetCount);
   }
 
   Alert _alertOf(List<Alert> alerts, Product product) {
     return alerts.firstWhere((alert) => alert.productId == product.id);
   }
 
-  bool _isReached(Alert alert, Product product) {
-    final price = product.bestPrice;
-    return price != null && price <= alert.targetPrice;
-  }
-
   List<Product> _reachedFirst(List<Alert> alerts, List<Product> items) {
     final reached = <Product>[];
     final waiting = <Product>[];
     for (final item in items) {
-      if (_isReached(_alertOf(alerts, item), item)) {
+      if (AlertsSupport.isTargetReached(item, _alertOf(alerts, item).targetPrice)) {
         reached.add(item);
       } else {
         waiting.add(item);
@@ -100,7 +106,6 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
   }
 
   Widget _buildList(
-    String userId,
     List<Alert> alerts,
     List<Product> items,
     int belowTargetCount,
@@ -137,18 +142,18 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
         final alert = _alertOf(alerts, item);
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: _isReached(alert, item)
+          child: AlertsSupport.isTargetReached(item, alert.targetPrice)
               ? AlertReachedCard(
                   product: item,
                   alert: alert,
-                  onRemove: () => DatabaseManager().deleteAlert(userId, item.id),
+                  onRemove: () => _removeAlert(item.id),
                 )
               : AlertCard(
                   product: item,
                   targetPrice: alert.targetPrice,
                   selected: item.id == _selectedProductId,
                   onTap: () => _selectProduct(item.id),
-                  onRemove: () => DatabaseManager().deleteAlert(userId, item.id),
+                  onRemove: () => _removeAlert(item.id),
                 ),
         );
       },

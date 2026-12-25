@@ -34,7 +34,7 @@ class AlertReachedCard extends StatelessWidget {
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => ProductPage(product: product)),
+        MaterialPageRoute(builder: (context) => ProductPage(productId: product.id)),
       );
     }
   }

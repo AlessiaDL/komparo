@@ -139,6 +139,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final username = ref.watch(usernameProvider);
     final email = ref.watch(userEmailProvider);
     final photo = ref.watch(avatarPhotoProvider);
+    final notificationsState = ref.watch(notificationsEnabledProvider);
     final googleConnected = AuthenticationManager().isGoogleConnected;
 
     ImageProvider? avatar;
@@ -235,9 +236,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   context,
                   icon: Icons.notifications_outlined,
                   title: 'Notifiche push',
-                  value: ref.watch(notificationsEnabledProvider),
-                  onChanged: (enabled) =>
-                      ref.read(notificationsEnabledProvider.notifier).setEnabled(enabled),
+                  value: notificationsState.value ?? false,
+                  onChanged: notificationsState.isLoading
+                      ? null
+                      : (enabled) =>
+                          ref.read(notificationsEnabledProvider.notifier).setEnabled(enabled),
                 ),
                 ListTile(
                   leading: _buildIconBox(context, Icons.dark_mode_outlined),
@@ -347,7 +350,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     required IconData icon,
     required String title,
     required bool value,
-    required ValueChanged<bool> onChanged,
+    required ValueChanged<bool>? onChanged,
   }) {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(

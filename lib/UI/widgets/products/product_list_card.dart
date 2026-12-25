@@ -18,7 +18,7 @@ class ProductListCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => ProductPage(product: product)),
+          MaterialPageRoute(builder: (context) => ProductPage(productId: product.id)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),

@@ -28,7 +28,7 @@ class ProductGridCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => ProductPage(product: product)),
+          MaterialPageRoute(builder: (context) => ProductPage(productId: product.id)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

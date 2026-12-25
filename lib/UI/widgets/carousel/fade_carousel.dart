@@ -81,7 +81,7 @@ class _FadePageCarouselState extends State<FadeCarousel> {
           child: GestureDetector(
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ProductPage(product: widget.products[index])),
+              MaterialPageRoute(builder: (context) => ProductPage(productId: widget.products[index].id)),
             ),
             child: CarouselCard(product: widget.products[index]),
           ),

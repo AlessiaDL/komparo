@@ -46,13 +46,6 @@ class DatabaseManager {
         .map((snapshot) => [for (final doc in snapshot.docs) Favorite.fromJson(doc.data(), doc.id)]);
   }
 
-  Stream<bool> watchIsFavorite(String userId, String productId) {
-    return _favoritesOf(userId)
-        .doc(productId)
-        .snapshots()
-        .map((snapshot) => snapshot.exists);
-  }
-
   Future<void> toggleFavorite(String userId, String productId, bool isFavorite) async {
     final doc = _favoritesOf(userId).doc(productId);
     if (isFavorite) {
@@ -73,15 +66,6 @@ class DatabaseManager {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => [for (final doc in snapshot.docs) Alert.fromJson(doc.data(), doc.id)]);
-  }
-
-  Stream<Alert?> watchAlert(String userId, String productId) {
-    return _alertsOf(userId).doc(productId).snapshots().map((snapshot) {
-      if (!snapshot.exists) {
-        return null;
-      }
-      return Alert.fromJson(snapshot.data()!, snapshot.id);
-    });
   }
 
   Future<void> setAlert(String userId, String productId, double targetPrice) async {

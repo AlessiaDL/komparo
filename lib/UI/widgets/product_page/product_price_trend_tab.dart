@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:komparo/UI/utils/price_format.dart';
+import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/price_history_provider.dart';
 
 enum _Range {
-  week('7D', 7),
-  month('30D', 30),
-  quarter('90D', 90);
+  week('7 giorni', 7),
+  month('30 giorni', 30),
+  quarter('90 giorni', 90);
 
   const _Range(this.label, this.days);
   final String label;
@@ -14,33 +18,14 @@ enum _Range {
 }
 
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'gen', 'feb', 'mar', 'apr', 'mag', 'giu',
+  'lug', 'ago', 'set', 'ott', 'nov', 'dic',
 ];
 
-String _dateLabel(DateTime d) => '${_months[d.month - 1]} ${d.day}';
-
-String _money(double v) {
-  final whole = v.round().toString();
-  final grouped = whole.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+$)'),
-        (_) => ',',
-  );
-  return '\$$grouped';
-}
+String _dateLabel(DateTime d) => '${d.day} ${_months[d.month - 1]}';
 
 String _axisMoney(double v) =>
-    v >= 1000 ? '\$${(v / 1000).toStringAsFixed(v % 1000 == 0 ? 0 : 1)}K' : '\$${v.round()}';
-
-/// Seeded so the demo data is stable between rebuilds. Swap for real values.
-List<double> _revenue(int seed, int days, double base) {
-  final random = math.Random(seed);
-  return List.generate(days, (i) {
-    final weekly = math.sin(i / 7 * 2 * math.pi) * base * 0.12;
-    final trend = i / days * base * 0.25;
-    return base + weekly + trend + random.nextDouble() * base * 0.14;
-  });
-}
+    v >= 1000 ? '€${(v / 1000).toStringAsFixed(v % 1000 == 0 ? 0 : 1)}K' : '€${v.round()}';
 
 /// Rounds the top of the axis up to the next value that divides into 4 clean ticks.
 double _niceMax(double value) {
@@ -51,111 +36,104 @@ double _niceMax(double value) {
   return value;
 }
 
-class ProductPriceTrendTab extends StatefulWidget {
+class ProductPriceTrendTab extends ConsumerStatefulWidget {
   final Product product;
 
   const ProductPriceTrendTab({super.key, required this.product});
 
   @override
-  State<ProductPriceTrendTab> createState() => _ProductPriceTrendTabState();
+  ConsumerState<ProductPriceTrendTab> createState() => _ProductPriceTrendTabState();
 }
 
-class _ProductPriceTrendTabState extends State<ProductPriceTrendTab> {
+class _ProductPriceTrendTabState extends ConsumerState<ProductPriceTrendTab> {
   var _range = _Range.month;
-  var _showPrevious = true;
   int? _hover;
 
-  List<double> get _current => _revenue(7, _range.days, 4200);
-  List<double> get _previous => _revenue(21, _range.days, 3700);
 
-  DateTime _dayAt(int index) => DateTime.now()
-      .subtract(Duration(days: _range.days - 1 - index));
-
-  void _updateHover(double dx, double width) {
+  void _updateHover(double dx, double width, int count) {
     final plot = width - _LinePainter.left - _LinePainter.right;
     final t = ((dx - _LinePainter.left) / plot).clamp(0.0, 1.0);
-    final index = (t * (_range.days - 1)).round();
+    final index = (t * (count - 1)).round();
     if (index != _hover) setState(() => _hover = index);
   }
 
   @override
   Widget build(BuildContext context) {
+    final historyState = ref.watch(priceHistoryProvider(widget.product.id, _range.days));
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        SegmentedButton<_Range>(
+          showSelectedIcon: false,
+          segments: [
+            for (final r in _Range.values)
+              ButtonSegment(value: r, label: Text(r.label)),
+          ],
+          selected: {_range},
+          onSelectionChanged: (s) => setState(() {
+            _range = s.first;
+            _hover = null;
+          }),
+        ),
+        const SizedBox(height: 16),
+        switch (historyState) {
+          AsyncData(value: final history) => _buildContent(history),
+          AsyncError() => const Center(child: Text('Impossibile caricare lo storico')),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ],
+    );
+  }
+
+  Widget _buildContent(List<PricePoint> history) {
+    if (history.length < 2) {
+      return const Center(child: Text('Non ci sono ancora abbastanza dati'));
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final current = _current;
-    final previous = _previous;
-    final total = current.reduce((a, b) => a + b);
-    final previousTotal = previous.reduce((a, b) => a + b);
-    final change = (total - previousTotal) / previousTotal * 100;
-    final peak = [...current, if (_showPrevious) ...previous].reduce(math.max);
-    final maxY = _niceMax(peak);
+    final prices = [for (final point in history) point.price];
+    final average = prices.reduce((a, b) => a + b) / prices.length;
+    final change = (prices.last - prices.first) / prices.first * 100;
+    final maxY = _niceMax(prices.reduce(math.max));
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Revenue')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
           Text(
-            _money(total),
+            prices.last.toEuro(),
             style: theme.textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
-            '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}% vs previous ${_range.days} days',
+            '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}% negli ultimi ${_range.days} giorni',
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
-          SegmentedButton<_Range>(
-            showSelectedIcon: false,
-            segments: [
-              for (final r in _Range.values)
-                ButtonSegment(value: r, label: Text(r.label)),
-            ],
-            selected: {_range},
-            onSelectionChanged: (s) => setState(() {
-              _range = s.first;
-              _hover = null;
-            }),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              _LegendKey(color: scheme.primary, label: 'This period'),
-              _LegendKey(
-                color: scheme.outline,
-                label: 'Previous period',
-                active: _showPrevious,
-                onTap: () => setState(() => _showPrevious = !_showPrevious),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
           SizedBox(
             height: 280,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
                 return MouseRegion(
-                  onHover: (e) => _updateHover(e.localPosition.dx, width),
+                  onHover: (e) => _updateHover(e.localPosition.dx, width,history.length),
                   onExit: (_) => setState(() => _hover = null),
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTapDown: (d) => _updateHover(d.localPosition.dx, width),
+                    onTapDown: (d) => _updateHover(d.localPosition.dx, width,history.length),
                     onHorizontalDragStart: (d) =>
-                        _updateHover(d.localPosition.dx, width),
+                        _updateHover(d.localPosition.dx, width,history.length),
                     onHorizontalDragUpdate: (d) =>
-                        _updateHover(d.localPosition.dx, width),
+                        _updateHover(d.localPosition.dx, width,history.length),
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
                           child: Semantics(
                             label:
-                            'Line chart of daily revenue, ${_money(total)} over ${_range.days} days',
+                            'Andamento del prezzo negli ultimi ${_range.days} giorni',
                             child: TweenAnimationBuilder<double>(
                               key: ValueKey(_range),
                               tween: Tween(begin: 0, end: 1),
@@ -163,16 +141,13 @@ class _ProductPriceTrendTabState extends State<ProductPriceTrendTab> {
                               curve: Curves.easeOutCubic,
                               builder: (context, reveal, _) => CustomPaint(
                                 painter: _LinePainter(
-                                  current: current,
-                                  previous: _showPrevious ? previous : null,
+                                  prices: prices,
                                   maxY: maxY,
                                   hover: _hover,
                                   reveal: reveal,
-                                  firstLabel: _dateLabel(_dayAt(0)),
-                                  middleLabel:
-                                  _dateLabel(_dayAt(_range.days ~/ 2)),
-                                  lastLabel:
-                                  _dateLabel(_dayAt(_range.days - 1)),
+                                  firstLabel: _dateLabel(history.first.date),
+                                  middleLabel: _dateLabel(history[history.length ~/ 2].date),
+                                  lastLabel: _dateLabel(history.last.date),
                                   scheme: scheme,
                                   labelStyle: theme.textTheme.labelSmall!
                                       .copyWith(
@@ -184,12 +159,10 @@ class _ProductPriceTrendTabState extends State<ProductPriceTrendTab> {
                         ),
                         if (_hover != null)
                           _Tooltip(
-                            x: _LinePainter.xFor(
-                                _hover!, _range.days, width),
+                            x: _LinePainter.xFor(_hover!, history.length, width),
                             chartWidth: width,
-                            date: _dateLabel(_dayAt(_hover!)),
-                            current: current[_hover!],
-                            previous: _showPrevious ? previous[_hover!] : null,
+                            date: _dateLabel(history[_hover!].date),
+                            price: prices[_hover!],
                           ),
                       ],
                     ),
@@ -202,17 +175,16 @@ class _ProductPriceTrendTabState extends State<ProductPriceTrendTab> {
           Row(
             children: [
               _Figure(
-                label: 'Daily average',
-                value: _money(total / current.length),
+                label: 'Prezzo medio',
+                value: average.toEuro(),
               ),
               _Figure(
-                label: 'Best day',
-                value: _money(current.reduce(math.max)),
+                label: 'Prezzo minimo',
+                value: prices.reduce(math.min).toEuro(),
               ),
             ],
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -242,57 +214,12 @@ class _Figure extends StatelessWidget {
   }
 }
 
-class _LegendKey extends StatelessWidget {
-  const _LegendKey({
-    required this.color,
-    required this.label,
-    this.active = true,
-    this.onTap,
-  });
-
-  final Color color;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        child: Opacity(
-          opacity: active ? 1 : 0.45,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 14,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(label, style: theme.textTheme.labelMedium),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Tooltip extends StatelessWidget {
   const _Tooltip({
     required this.x,
     required this.chartWidth,
     required this.date,
-    required this.current,
-    required this.previous,
+    required this.price,
   });
 
   static const _width = 136.0;
@@ -300,8 +227,7 @@ class _Tooltip extends StatelessWidget {
   final double x;
   final double chartWidth;
   final String date;
-  final double current;
-  final double? previous;
+  final double price;
 
   @override
   Widget build(BuildContext context) {
@@ -309,22 +235,6 @@ class _Tooltip extends StatelessWidget {
     final scheme = theme.colorScheme;
     // Sit beside the crosshair, flipping sides so the card never leaves the plot.
     final left = x + 12 + _width > chartWidth ? x - 12 - _width : x + 12;
-
-    Widget row(Color color, String label, double value) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Expanded(child: Text(label, style: theme.textTheme.labelSmall)),
-          Text(_money(value), style: theme.textTheme.labelMedium),
-        ],
-      ),
-    );
 
     return Positioned(
       left: left.clamp(0.0, math.max(0.0, chartWidth - _width)),
@@ -342,8 +252,7 @@ class _Tooltip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(date, style: theme.textTheme.labelMedium),
-                row(scheme.primary, 'This', current),
-                if (previous != null) row(scheme.outline, 'Prev', previous!),
+                Text(price.toEuro(), style: theme.textTheme.titleSmall),
               ],
             ),
           ),
@@ -355,8 +264,7 @@ class _Tooltip extends StatelessWidget {
 
 class _LinePainter extends CustomPainter {
   _LinePainter({
-    required this.current,
-    required this.previous,
+    required this.prices,
     required this.maxY,
     required this.hover,
     required this.reveal,
@@ -373,8 +281,7 @@ class _LinePainter extends CustomPainter {
   static const bottom = 24.0;
   static const _ticks = 4;
 
-  final List<double> current;
-  final List<double>? previous;
+  final List<double> prices;
   final double maxY;
   final int? hover;
   final double reveal;
@@ -438,11 +345,8 @@ class _LinePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    if (previous != null) {
-      canvas.drawPath(_path(previous!, size), line..color = scheme.outline);
-    }
 
-    final currentPath = _path(current, size);
+    final currentPath = _path(prices, size);
     final baseline = _yFor(0, size.height);
     final area = Path.from(currentPath)
       ..lineTo(size.width - right, baseline)
@@ -458,7 +362,7 @@ class _LinePainter extends CustomPainter {
     final index = hover;
     if (index == null) return;
 
-    final x = xFor(index, current.length, size.width);
+    final x = xFor(index, prices.length, size.width);
     canvas.drawLine(
       Offset(x, top),
       Offset(x, baseline),
@@ -466,11 +370,7 @@ class _LinePainter extends CustomPainter {
         ..color = scheme.outline
         ..strokeWidth = 1,
     );
-    _dot(canvas, Offset(x, _yFor(current[index], size.height)), scheme.primary);
-    if (previous != null) {
-      _dot(canvas, Offset(x, _yFor(previous![index], size.height)),
-          scheme.outline);
-    }
+    _dot(canvas, Offset(x, _yFor(prices[index], size.height)), scheme.primary);
   }
 
   void _dot(Canvas canvas, Offset at, Color color) {
@@ -480,8 +380,7 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.current != current ||
-          old.previous != previous ||
+      old.prices != prices ||
           old.hover != hover ||
           old.reveal != reveal ||
           old.scheme != scheme;

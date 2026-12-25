@@ -6,17 +6,15 @@ part 'notifications_provider.g.dart';
 @Riverpod(keepAlive: true)
 class NotificationsEnabled extends _$NotificationsEnabled {
   @override
-  bool build() {
-    _load();
-    return true;
-  }
-
-  Future<void> _load() async {
-    state = await NotificationManager().isEnabled();
-  }
+  Future<bool> build() => NotificationManager().isEnabled();
 
   Future<void> setEnabled(bool enabled) async {
-    state = enabled;
-    await NotificationManager().setEnabled(enabled);
+    final previous = state;
+    state = AsyncData(enabled);
+    try {
+      await NotificationManager().setEnabled(enabled);
+    } catch (_) {
+      state = previous;
+    }
   }
 }

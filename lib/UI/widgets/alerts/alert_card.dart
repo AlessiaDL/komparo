@@ -77,7 +77,7 @@ class AlertCard extends StatelessWidget {
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    ProductPage(product: product),
+                                    ProductPage(productId: product.id),
                               ),
                             ),
                             child: Text(

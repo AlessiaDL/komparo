@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
+import 'package:komparo/model/providers/alerts_provider.dart';
 import 'package:komparo/model/providers/auth_provider.dart';
 import 'package:komparo/UI/utils/price_format.dart';
 import 'package:komparo/UI/widgets/price_alert/lowest_price_box.dart';
@@ -15,14 +16,12 @@ import 'package:komparo/UI/widgets/price_alert/today_price_box.dart';
 
 class PriceAlertSheet extends ConsumerStatefulWidget {
   final Product product;
-  final bool hasAlert;
   final TextEditingController targetPriceController;
   final FocusNode targetPriceFocus;
 
   const PriceAlertSheet({
     super.key,
     required this.product,
-    required this.hasAlert,
     required this.targetPriceController,
     required this.targetPriceFocus,
   });
@@ -82,6 +81,7 @@ class _PriceAlertSheetState extends ConsumerState<PriceAlertSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final alert = ref.watch(alertProvider(widget.product.id));
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -142,7 +142,7 @@ class _PriceAlertSheetState extends ConsumerState<PriceAlertSheet> {
             LowestPriceBox(historyStream: _historyStream),
             const SizedBox(height: 24),
             SaveAlertButton(onPressed: _activateAlert),
-            if (widget.hasAlert)
+            if (alert != null)
               TextButton(
                 onPressed: _deactivateAlert,
                 child: const Text('Disattiva avviso'),

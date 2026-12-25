@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:komparo/UI/widgets/common/app_bar_title.dart';
 import 'package:komparo/UI/widgets/common/category_filter_bar.dart';
 import 'package:komparo/UI/widgets/products/product_grid.dart';
-import 'package:komparo/model/managers/database_manager.dart';
 import 'package:komparo/model/objects/enumerations/category.dart';
 import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/product.dart';
-import 'package:komparo/model/providers/auth_provider.dart';
+import 'package:komparo/model/providers/favorites_provider.dart';
 import 'package:komparo/model/providers/products_provider.dart';
 import 'package:komparo/model/support/favorites_support.dart';
 import 'package:komparo/model/support/products_support.dart';
@@ -20,15 +19,7 @@ class FavoritesPage extends ConsumerStatefulWidget {
 }
 
 class _FavoritesPageState extends ConsumerState<FavoritesPage> {
-  late Stream<List<Favorite>> _favoritesStream;
   Category? _selectedCategory;
-
-  @override
-  void initState() {
-    super.initState();
-    final userId = ref.read(userIdProvider)!;
-    _favoritesStream = DatabaseManager().watchFavorites(userId);
-  }
 
   void _selectCategory(Category? category) {
     setState(() {
@@ -38,24 +29,32 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final favoritesState = ref.watch(favoritesProvider);
     final productsState = ref.watch(productsProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const AppBarTitle(icon: Icons.favorite_rounded, title: 'Preferiti'),
       ),
-      body: StreamBuilder<List<Favorite>>(
-        stream: _favoritesStream,
-        builder: (context, favoritesSnapshot) {
-          final favorites = favoritesSnapshot.data ?? [];
-          return switch (productsState) {
-            AsyncData(value: final products) => _buildContent(favorites, products),
-            AsyncError() => const Center(child: Text('Impossibile caricare i prodotti')),
-            _ => const Center(child: CircularProgressIndicator()),
-          };
-        },
-      ),
+      body: _buildBody(favoritesState, productsState),
     );
+  }
+
+  Widget _buildBody(
+    AsyncValue<List<Favorite>> favoritesState,
+    AsyncValue<List<Product>> productsState,
+  ) {
+    if (favoritesState.hasError || productsState.hasError) {
+      return const Center(child: Text('Impossibile caricare i preferiti'));
+    }
+
+    final favorites = favoritesState.value;
+    final products = productsState.value;
+    if (favorites == null || products == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return _buildContent(favorites, products);
   }
 
   Widget _buildContent(List<Favorite> favorites, List<Product> products) {

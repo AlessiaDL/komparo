@@ -1,4 +1,3 @@
-import 'package:komparo/model/objects/alert.dart';
 import 'package:komparo/model/objects/favorite.dart';
 import 'package:komparo/model/objects/price_point.dart';
 import 'package:komparo/model/objects/product.dart';
@@ -17,38 +16,6 @@ class FavoritesSupport {
       }
     }
     return result;
-  }
-
-  static List<Product> alertProducts(
-    List<Alert> alerts,
-    List<Product> products,
-  ) {
-    final result = <Product>[];
-    for (final alert in alerts) {
-      for (final product in products) {
-        if (product.id == alert.productId) {
-          result.add(product);
-        }
-      }
-    }
-    return result;
-  }
-
-  static int countBelowTarget(
-    List<Alert> alerts,
-    List<Product> products,
-  ) {
-    int count = 0;
-    for (final alert in alerts) {
-      for (final product in products) {
-        if (product.id == alert.productId &&
-            product.bestPrice != null &&
-            product.bestPrice! <= alert.targetPrice) {
-          count++;
-        }
-      }
-    }
-    return count;
   }
 
   static double? todayDiscountAmount(Product product) {

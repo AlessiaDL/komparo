@@ -99,7 +99,7 @@ class _KSearchBarState extends State<KSearchBar> {
                   onTap: () {
                     controller.closeView(p.title);
                     Navigator.of(this.context).push(
-                      MaterialPageRoute(builder: (context) => ProductPage(product: p)),
+                      MaterialPageRoute(builder: (context) => ProductPage(productId: p.id)),
                     );
                   }));
             },
